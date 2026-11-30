@@ -3413,7 +3413,13 @@
 
     /* ===== PANTAU LIVE (Firebase) ===== */
     const FB_KEY = 'kurirtrack_firebase';
-    const FB_CONFIG_BAWAAN = null; // isi di sini supaya tidak perlu tempel di tiap HP
+    const FB_CONFIG_BAWAAN = {
+      apiKey: 'AIzaSyDEcLXxOfGdzqHEHLGtLkYQhNRfoxn3ehk',
+      authDomain: 'kurirtrack-cf9ff.firebaseapp.com',
+      databaseURL: 'https://kurirtrack-cf9ff-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'kurirtrack-cf9ff',
+      appId: '1:524749342854:web:2eaa5079ffe026304e2907'
+    };
     let fbUser = null, fbReady = false, isAdmin = false, couriers = {}, offset = 0;
     let adminMap = null, markers = {}, fitted = false, lastSent = 0, liveStatus = 'Belum login di tab Pantau, owner tidak bisa melihat.';
     function setStatus(t) { liveStatus = t; document.querySelectorAll('.live-status').forEach(e => e.textContent = t); }
@@ -3425,7 +3431,7 @@
         firebase.database().ref('.info/serverTimeOffset').on('value', s => offset = s.val() || 0);
         firebase.auth().onAuthStateChanged(u => {
           firebase.database().ref('lokasi').off();
-          fbUser = u; isAdmin = false; couriers = {}; startSync(u);
+          fbUser = u; isAdmin = false; couriers = {}; startSync(u); if (!u) activeTab = 'pantau';
           setStatus(u ? 'Siap. Tekan Mulai live agar owner bisa melihat.' : 'Belum login di tab Pantau, owner tidak bisa melihat.');
           if (u) firebase.database().ref('lokasi').on('value', s => {
             const first = !isAdmin; isAdmin = true; couriers = s.val() || {};
@@ -3492,7 +3498,7 @@
         <pre class="mt-2 p-2 bg-black rounded-lg overflow-x-auto select-all">${escHtml(RULES)}</pre></details>`;
       let body;
       if (!fbReady) body = `<textarea id="fb-config" rows="7" class="kt-inp" placeholder="Tempel firebaseConfig di sini"></textarea><button class="kt-btn" onclick="saveConfig()">Simpan pengaturan</button>`;
-      else if (!fbUser) body = `<form onsubmit="loginPantau(event)" class="space-y-2"><input name="email" type="email" required placeholder="Email" class="kt-inp"><input name="password" type="password" required placeholder="Kata sandi" class="kt-inp"><button class="kt-btn">Masuk</button></form><button class="kt-btn" onclick="resetConfig()">Ganti pengaturan Firebase</button>`;
+      else if (!fbUser) body = `<form onsubmit="loginPantau(event)" class="space-y-2"><input name="email" type="email" required placeholder="Email" class="kt-inp"><input name="password" type="password" required placeholder="Kata sandi" class="kt-inp"><button class="kt-btn">Masuk</button></form>`;
       else body = `<div class="flex justify-between items-center gap-2 text-xs"><span>${escHtml(fbUser.email)} (${isAdmin ? 'owner/admin' : 'kurir'})</span><button class="kt-btn" onclick="logoutPantau()">Keluar</button></div>` + (isAdmin
         ? `<div id="admin-map" style="height:380px;border-radius:14px;isolation:isolate"></div><div id="admin-list" class="space-y-2"></div>`
         : `<p class="text-xs live-status">${escHtml(liveStatus)}</p><button class="kt-btn" onclick="openGps()">Buka live location</button><p class="text-xs text-zinc-400">Selama live, owner melihat posisi, jarak, outlet yang selesai, omzet, setoran, dan jumlah outlet minus.</p>`);
