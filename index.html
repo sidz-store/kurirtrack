@@ -2277,6 +2277,10 @@
 
       const pinned = !d.visitedBefore && !outlet.loc && gpsWatch !== null && gpsPos && gpsInfo?.acc <= 30;
       if (pinned) outlet.loc = `${gpsPos[0].toFixed(6)}, ${gpsPos[1].toFixed(6)}`;
+      if (pinned && !outlet.address) addressOf([...gpsPos]).then(text => {
+        const o = findOutlet(d.outletId);
+        if (o && !o.address) { o.address = text; saveState(); renderAll(); }
+      }).catch(() => {});
       saveState();
       closeModal();
       renderAll();
@@ -2533,6 +2537,7 @@
                   <div>
                     <label class="block text-xs text-zinc-400 mb-1">Alamat / Patokan</label>
                     <input id="out-addr-inp" type="text" value="${escHtml(existing?.address || '')}" placeholder="Jl. Merdeka No. 14" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-zinc-500 text-sm text-white focus:outline-none" />
+                    <p class="text-[10px] text-zinc-500 mt-1">Alamat otomatis: <a class="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
                   </div>
                   <div>
                     <label class="block text-xs text-zinc-400 mb-1">Catatan Outlet</label>
@@ -2543,7 +2548,7 @@
 
               <div class="space-y-2">
                 <label class="block text-xs text-zinc-400">Lokasi: tempel koordinat atau link Google Maps</label>
-                <input id="out-loc-inp" type="text" value="${escHtml(existing?.loc || '')}" placeholder="-7.81600, 112.01100" class="kt-inp" />
+                <input id="out-loc-inp" onchange="fillAddress()" type="text" value="${escHtml(existing?.loc || '')}" placeholder="-7.81600, 112.01100" class="kt-inp" />
                 <button type="button" class="kt-btn" onclick="fillMyLocation()">Pakai lokasiku sekarang</button>
                 <label class="block text-xs text-zinc-400">Pengantar outlet ini (kosongkan jika sama dengan biasanya)</label>
                 <input id="out-courier-inp" type="text" value="${escHtml(existing?.courier || '')}" class="kt-inp" />
@@ -2592,6 +2597,7 @@
         </div>
       `;
       if (window.lucide) lucide.createIcons();
+      fillAddress();
     }
 
     function submitOutletForm(e, outletId) {
@@ -3326,7 +3332,7 @@
       if (!navigator.geolocation) return gpsFail();
       navigator.geolocation.getCurrentPosition(p => {
         const i = document.getElementById('out-loc-inp');
-        if (i) i.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`;
+        if (i) { i.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; fillAddress(); }
       }, gpsFail, { enableHighAccuracy: true, timeout: 15000 });
     }
     function meters(a, b) {
@@ -3599,6 +3605,43 @@
       return `<div class="glass-card rounded-2xl p-4 mt-5 space-y-2 text-xs"><h3 class="text-sm font-bold">Penjualan ${days.length} hari kerja terakhir</h3>
         <p>Omzet ${formatRp(days.reduce((n, a) => n + (a.totalDueAll || 0), 0))}</p>
         ${rows.map(r => `<div class="flex justify-between gap-2 border-t border-zinc-800 pt-2"><span>${escHtml(r.name)}</span><span>laku ${r.sold}, retur ${r.ret} (${r.sold + r.ret ? Math.round(r.ret * 100 / (r.sold + r.ret)) : 0}%)</span></div>`).join('')}</div>`;
+    }
+
+    /* ===== ALAMAT OTOMATIS (Nominatim) =====
+       Aturan: https://operations.osmfoundation.org/policies/nominatim/
+       Maksimal 1 permintaan per detik, hanya untuk satu outlet atas tindakan pengguna, hasil disimpan. */
+    const GEO_KEY = 'kurirtrack_alamat';
+    let geoNext = 0;
+    async function addressOf(c) {
+      const key = c.map(n => n.toFixed(5)).join(',');
+      let cache = {};
+      try { cache = JSON.parse(localStorage.getItem(GEO_KEY)) || {}; } catch (e) {}
+      if (cache[key]) return cache[key];
+      const wait = Math.max(0, geoNext - Date.now());
+      geoNext = Date.now() + wait + 1100;
+      await new Promise(r => setTimeout(r, wait));
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${c[0]}&lon=${c[1]}&accept-language=id`);
+      if (!res.ok) throw new Error(res.status);
+      const text = (await res.json()).display_name;
+      if (!text) throw new Error('kosong');
+      cache[key] = text;
+      try { localStorage.setItem(GEO_KEY, JSON.stringify(cache)); } catch (e) {}
+      return text;
+    }
+    async function fillAddress() {
+      const loc = document.getElementById('out-loc-inp'), addr = document.getElementById('out-addr-inp');
+      const typed = () => addr.value.trim() && addr.value !== addr.dataset.auto;
+      if (!loc || !addr || typed() || !loc.value.trim()) return;
+      const value = loc.value, c = coordsOf({ loc: value });
+      if (!c) return showToast('Alamat butuh koordinat. Link pendek Maps belum bisa dibaca.', 'warning');
+      try {
+        const text = await addressOf(c);
+        if (!addr.isConnected || loc.value !== value || typed()) return;
+        addr.value = addr.dataset.auto = text;
+        showToast('Alamat terisi. Tekan Simpan Outlet.', 'success');
+      } catch (e) {
+        showToast('Alamat belum bisa dicari. Isi manual atau coba lagi nanti.', 'warning');
+      }
     }
 
     /* ===== SINKRON DATA BERSAMA ===== */
