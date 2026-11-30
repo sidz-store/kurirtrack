@@ -5,39 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KurirTrack — Audit & Data Kurir Jajan</title>
 
-  <!-- Font Inter untuk keterbacaan angka & teks yang tajam di luar ruangan -->
+  <!-- Font Inter untuk keterbacaan angka & teks yang tajam -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            surface: {
-              950: '#09090b',
-              900: '#111114',
-              850: '#16161a',
-              800: '#1c1c21',
-            }
-          }
-        }
-      }
-    };
-  </script>
 
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+
+  <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-database-compat.js"></script>
+
   <style>
-    /* Pengaturan dasar Dark Mode kontras tinggi & Scrollbar halus */
+    #gps-map{height:300px;border-radius:14px;background:#27272a;isolation:isolate}
+    .live-dot{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;animation:live 1.6s infinite}
+    @keyframes live{0%{box-shadow:0 0 0 0 rgba(37,99,235,.7)}100%{box-shadow:0 0 0 18px rgba(37,99,235,0)}}
+    @media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+    /* Pengaturan dasar Dark Mode & Scrollbar halus */
     html, body {
       background-color: #09090b;
       color: #fafafa;
@@ -51,14 +41,14 @@
     }
 
     .glass-card {
-      background: rgba(17, 17, 20, 0.9);
+      background: rgba(17, 17, 20, 0.85);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid #27272a;
     }
 
     .glass-nav {
-      background: rgba(9, 9, 11, 0.92);
+      background: rgba(9, 9, 11, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
@@ -102,7 +92,12 @@
     .animate-fade-up {
       animation: fadeSlideUp 0.2s ease-out forwards;
     }
+    .kt-btn{padding:6px 10px;border-radius:10px;border:1px solid #3f3f46;background:#18181b;color:#e4e4e7;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+    .kt-inp{width:100%;padding:10px 14px;border-radius:12px;background:#09090b;border:1px solid #27272a;color:#fff;font-size:14px}
+    #print-area{display:none}
+    @media print{html,body{background:#fff!important;color:#000!important;display:block}body>*{display:none!important}body>#print-area{display:block!important;font-size:11px}#print-area table{width:100%;border-collapse:collapse;margin:8px 0}#print-area td,#print-area th{border:1px solid #999;padding:4px;text-align:left}#print-area h1{font-size:16px;font-weight:700}}
   </style>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,system-ui,-apple-system,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.left-3{left:.75rem}.left-3\.5{left:.875rem}.left-4{left:1rem}.right-3{right:.75rem}.right-4{right:1rem}.top-0{top:0}.top-1\.5{top:.375rem}.top-1\/2{top:50%}.top-20{top:5rem}.z-30{z-index:30}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-\[70\]{z-index:70}.col-span-3{grid-column:span 3/span 3}.col-span-6{grid-column:span 6/span 6}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.ml-1\.5{margin-left:.375rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:.5rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-40{max-height:10rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%}.-translate-y-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.self-end{align-self:flex-end}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-500\/35{border-color:rgba(245,158,11,.35)}.border-amber-500\/40{border-color:rgba(245,158,11,.4)}.border-amber-500\/50{border-color:rgba(245,158,11,.5)}.border-emerald-500\/20{border-color:rgba(16,185,129,.2)}.border-emerald-500\/25{border-color:rgba(16,185,129,.25)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-emerald-500\/35{border-color:rgba(16,185,129,.35)}.border-emerald-500\/40{border-color:rgba(16,185,129,.4)}.border-rose-500\/20{border-color:rgba(244,63,94,.2)}.border-rose-500\/30{border-color:rgba(244,63,94,.3)}.border-rose-500\/35{border-color:rgba(244,63,94,.35)}.border-rose-500\/40{border-color:rgba(244,63,94,.4)}.border-rose-500\/45{border-color:rgba(244,63,94,.45)}.border-sky-500\/30{border-color:rgba(14,165,233,.3)}.border-sky-500\/35{border-color:rgba(14,165,233,.35)}.border-zinc-100{--tw-border-opacity:1;border-color:rgb(244 244 245/var(--tw-border-opacity,1))}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70/var(--tw-border-opacity,1))}.border-zinc-700\/80{border-color:rgba(63,63,70,.8)}.border-zinc-800{--tw-border-opacity:1;border-color:rgb(39 39 42/var(--tw-border-opacity,1))}.border-zinc-800\/70{border-color:rgba(39,39,42,.7)}.border-zinc-800\/80{border-color:rgba(39,39,42,.8)}.border-zinc-800\/90{border-color:rgba(39,39,42,.9)}.bg-\[\#09090b\]{--tw-bg-opacity:1;background-color:rgb(9 9 11/var(--tw-bg-opacity,1))}.bg-\[\#111114\]{--tw-bg-opacity:1;background-color:rgb(17 17 20/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-amber-950\/95{background-color:rgba(69,26,3,.95)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-black\/80{background-color:rgba(0,0,0,.8)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-500\/5{background-color:rgba(16,185,129,.05)}.bg-emerald-950\/95{background-color:rgba(2,44,34,.95)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/10{background-color:rgba(244,63,94,.1)}.bg-rose-500\/15{background-color:rgba(244,63,94,.15)}.bg-rose-950\/10{background-color:rgba(76,5,25,.1)}.bg-rose-950\/40{background-color:rgba(76,5,25,.4)}.bg-rose-950\/95{background-color:rgba(76,5,25,.95)}.bg-sky-500\/10{background-color:rgba(14,165,233,.1)}.bg-sky-500\/15{background-color:rgba(14,165,233,.15)}.bg-transparent{background-color:transparent}.bg-zinc-100{--tw-bg-opacity:1;background-color:rgb(244 244 245/var(--tw-bg-opacity,1))}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42/var(--tw-bg-opacity,1))}.bg-zinc-800\/80{background-color:rgba(39,39,42,.8)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27/var(--tw-bg-opacity,1))}.bg-zinc-900\/70{background-color:rgba(24,24,27,.7)}.bg-zinc-900\/95{background-color:rgba(24,24,27,.95)}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-8{padding:2rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:.25rem}.pb-28{padding-bottom:7rem}.pl-10{padding-left:2.5rem}.pl-4{padding-left:1rem}.pl-9{padding-left:2.25rem}.pr-1{padding-right:.25rem}.pr-3{padding-right:.75rem}.pr-4{padding-right:1rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-200\/80{color:rgba(167,243,208,.8)}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-300\/90{color:rgba(110,231,183,.9)}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-rose-200\/80{color:rgba(254,205,211,.8)}.text-rose-200\/90{color:rgba(254,205,211,.9)}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-sky-200\/90{color:rgba(186,230,253,.9)}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-zinc-100{--tw-text-opacity:1;color:rgb(244 244 245/var(--tw-text-opacity,1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231/var(--tw-text-opacity,1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216/var(--tw-text-opacity,1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170/var(--tw-text-opacity,1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122/var(--tw-text-opacity,1))}.text-zinc-600{--tw-text-opacity:1;color:rgb(82 82 91/var(--tw-text-opacity,1))}.text-zinc-950{--tw-text-opacity:1;color:rgb(9 9 11/var(--tw-text-opacity,1))}.placeholder-zinc-500::-moz-placeholder{--tw-placeholder-opacity:1;color:rgb(113 113 122/var(--tw-placeholder-opacity,1))}.placeholder-zinc-500::placeholder{--tw-placeholder-opacity:1;color:rgb(113 113 122/var(--tw-placeholder-opacity,1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-blur-sm,.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.selection\:bg-zinc-700 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(63 63 70/var(--tw-bg-opacity,1))}.selection\:bg-zinc-700 ::selection{--tw-bg-opacity:1;background-color:rgb(63 63 70/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-zinc-700::-moz-selection{--tw-bg-opacity:1;background-color:rgb(63 63 70/var(--tw-bg-opacity,1))}.selection\:bg-zinc-700::selection{--tw-bg-opacity:1;background-color:rgb(63 63 70/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:border-emerald-500\/50:hover{border-color:rgba(16,185,129,.5)}.hover\:border-rose-500\/30:hover{border-color:rgba(244,63,94,.3)}.hover\:border-rose-500\/70:hover{border-color:rgba(244,63,94,.7)}.hover\:border-sky-500\/50:hover{border-color:rgba(14,165,233,.5)}.hover\:border-zinc-600:hover{--tw-border-opacity:1;border-color:rgb(82 82 91/var(--tw-border-opacity,1))}.hover\:border-zinc-700:hover{--tw-border-opacity:1;border-color:rgb(63 63 70/var(--tw-border-opacity,1))}.hover\:bg-emerald-500\/25:hover{background-color:rgba(16,185,129,.25)}.hover\:bg-rose-500\/15:hover{background-color:rgba(244,63,94,.15)}.hover\:bg-rose-500\/20:hover{background-color:rgba(244,63,94,.2)}.hover\:bg-rose-600:hover{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.hover\:bg-rose-950\/70:hover{background-color:rgba(76,5,25,.7)}.hover\:bg-sky-500\/25:hover{background-color:rgba(14,165,233,.25)}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70/var(--tw-bg-opacity,1))}.hover\:bg-zinc-800:hover{--tw-bg-opacity:1;background-color:rgb(39 39 42/var(--tw-bg-opacity,1))}.hover\:bg-zinc-800\/60:hover{background-color:rgba(39,39,42,.6)}.hover\:text-emerald-300:hover{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.hover\:text-rose-400:hover{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:text-zinc-100:hover{--tw-text-opacity:1;color:rgb(244 244 245/var(--tw-text-opacity,1))}.hover\:text-zinc-200:hover{--tw-text-opacity:1;color:rgb(228 228 231/var(--tw-text-opacity,1))}.hover\:text-zinc-300:hover{--tw-text-opacity:1;color:rgb(212 212 216/var(--tw-text-opacity,1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.focus\:border-white:focus{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.focus\:border-zinc-300:focus{--tw-border-opacity:1;border-color:rgb(212 212 216/var(--tw-border-opacity,1))}.focus\:border-zinc-500:focus{--tw-border-opacity:1;border-color:rgb(113 113 122/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:scale-95:active,.active\:scale-\[0\.99\]:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99}@media (min-width:640px){.sm\:left-auto{left:auto}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:w-72{width:18rem}.sm\:w-96{width:24rem}.sm\:min-w-\[200px\]{min-width:200px}.sm\:max-w-2xl{max-width:42rem}.sm\:max-w-md{max-width:28rem}.sm\:max-w-xl{max-width:36rem}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:gap-5{gap:1.25rem}.sm\:self-center{align-self:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:border{border-width:1px}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:px-3{padding-left:.75rem;padding-right:.75rem}.sm\:text-right{text-align:right}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:pb-12{padding-bottom:3rem}}@media (min-width:1024px){.lg\:hidden{display:none}.lg\:w-64{width:16rem}.lg\:w-80{width:20rem}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}</style>
 </head>
 
 <body class="bg-[#09090b] text-zinc-100 min-h-screen flex flex-col selection:bg-zinc-700 selection:text-white">
@@ -117,7 +112,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">KurirTrack</h1>
-          <p class="text-[11px] text-zinc-400 truncate">Audit, Data & Foto Bukti Kurir</p>
+          <p class="text-[11px] text-zinc-400 truncate">Audit & Data Kurir Jajan</p>
         </div>
       </div>
 
@@ -139,11 +134,16 @@
           <i data-lucide="database" class="w-4 h-4"></i>
           <span>Master & Riwayat</span>
         </button>
+        <button data-tab="pantau" onclick="switchTab('pantau')" class="nav-btn-desktop px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4"></i><span>Pantau</span>
+        </button>
       </nav>
 
-      <!-- Header Right Status / Quick Action -->
+      <!-- Header Right Status / Quick Date Badge -->
       <div class="flex items-center gap-2 shrink-0">
         <div id="header-status-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border"></div>
+        <button onclick="openGps()" class="kt-btn" id="gps-head">Lokasi</button>
+        <button onclick="printReport()" class="kt-btn">PDF</button>
         <button onclick="openNewDayModal()" title="Sesi Hari Baru" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all active:scale-95 flex items-center gap-1.5">
           <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Hari Baru</span>
@@ -161,7 +161,7 @@
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-nav border-t border-zinc-800/90 pb-safe" id="mobile-nav">
-    <div class="grid grid-cols-4 gap-1 px-2 pt-2">
+    <div class="grid grid-cols-5 gap-1 px-2 pt-2">
       <button data-tab="audit" onclick="switchTab('audit')" class="nav-btn-mobile flex flex-col items-center justify-center py-2 rounded-xl transition-all active:scale-95">
         <i data-lucide="shield-check" class="w-5 h-5 mb-1"></i>
         <span class="text-[11px] font-medium">Audit</span>
@@ -179,6 +179,10 @@
         <i data-lucide="database" class="w-5 h-5 mb-1"></i>
         <span class="text-[11px] font-medium">Master</span>
       </button>
+      <button data-tab="pantau" onclick="switchTab('pantau')" class="nav-btn-mobile flex flex-col items-center justify-center py-2 rounded-xl">
+        <i data-lucide="map-pin" class="w-5 h-5 mb-1"></i>
+        <span class="text-[11px] font-medium">Pantau</span>
+      </button>
     </div>
   </nav>
 
@@ -186,20 +190,12 @@
   <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
 
   <!-- ==================== CONFIRMATION DIALOG ROOT ==================== -->
-  <div id="confirm-root" class="fixed inset-0 z-[65] hidden"></div>
-
-  <!-- ==================== LIGHTBOX FULLSCREEN FOTO ==================== -->
-  <div id="lightbox-root" class="fixed inset-0 z-[80] hidden"></div>
+  <div id="confirm-root" class="fixed inset-0 z-[60] hidden"></div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ==================== GLOBAL HIDDEN FILE INPUTS (STABIL DI HP) ==================== -->
-  <!-- Input kamera langsung (capture="environment") -->
-  <input type="file" id="global-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleGlobalPhotoFiles(event)" />
-  <!-- Input galeri (mendukung banyak foto sekaligus) -->
-  <input type="file" id="global-gallery-input" accept="image/*" multiple class="hidden" onchange="handleGlobalPhotoFiles(event)" />
-  <!-- Input restore JSON -->
+  <!-- Hidden File Input untuk Restore JSON -->
   <input type="file" id="restore-file-input" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(event)" />
 
   <!-- ==================== APLIKASI JAVASCRIPT ==================== -->
@@ -207,46 +203,23 @@
     /* =========================================================================
        1. KONSTANTA, STORAGE KEY & HELPER FORMATTER
        ========================================================================= */
-    const STORAGE_KEY = 'kurirtrack_data_v2';
-    const PHOTO_DB_NAME = 'KurirTrackPhotosDB';
-    const PHOTO_DB_VERSION = 1;
-    const PHOTO_STORE_NAME = 'photos';
-    const PHOTO_MAX_DIMENSION = 1080;
-    const PHOTO_JPEG_QUALITY = 0.72;
-
-    const OUTLET_PHOTO_TAGS = ['Nota/Bayar', 'Retur', 'Kiriman', 'Transfer', 'Lainnya'];
-    const MUATAN_PHOTO_TAGS = ['Muatan Pusat', 'Nota/Bayar', 'Lainnya'];
-    const AUDIT_PHOTO_TAGS  = ['Setoran', 'Transfer', 'Nota/Bayar', 'Lainnya'];
+    const STORAGE_KEY = 'kurirtrack_data_v1';
 
     let activeTab = 'audit';        // 'audit' | 'load' | 'outlets' | 'master'
     let activeMasterSub = 'items';  // 'items' | 'outlets' | 'history'
     let outletFilter = 'all';       // 'all' | 'pending' | 'pas' | 'minus'
     let outletSearch = '';
 
-    // Draft UI untuk widget tambah foto di tab Audit & Muatan agar input tidak reset
-    const photoWidgetDraft = {
-      audit:  { tag: 'Setoran', caption: '' },
-      muatan: { tag: 'Muatan Pusat', caption: '' }
-    };
-
-    // State modal kunjungan yang sedang dibuka
+    // State modal kunjungan yang sedang dibuka agar input tidak kehilangan fokus
     let activeVisitModal = null;
-
-    // State konteks saat memilih/memotret foto melalui input global
-    let pendingPhotoContext = null;
-
-    // State lightbox yang sedang terbuka
-    let activeLightbox = null; // { photoIds: [], index: 0, contextLabel: '' }
-
-    // Cache foto di memori untuk render instan (disinkronkan dengan IndexedDB)
-    let photoCache = new Map();
-    let photoDbInstance = null;
-    let photoDbAvailable = true;
 
     /** Mendapatkan tanggal lokal hari ini format YYYY-MM-DD */
     function getTodayISO() {
       const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     /** Menambah hari pada tanggal ISO YYYY-MM-DD */
@@ -256,7 +229,7 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    /** Format tanggal Indonesia */
+    /** Format tanggal Indonesia yang mudah dibaca */
     function formatTanggalID(isoDate) {
       if (!isoDate) return '-';
       try {
@@ -273,42 +246,6 @@
       }
     }
 
-    /** Format jam HH:mm dari ISO timestamp */
-    function formatTimeShort(isoTs) {
-      if (!isoTs) return '';
-      try {
-        const dt = new Date(isoTs);
-        return dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      } catch (e) {
-        return '';
-      }
-    }
-
-    /** Format tanggal & jam lengkap untuk Lightbox */
-    function formatDateTimeFull(isoTs) {
-      if (!isoTs) return '-';
-      try {
-        const dt = new Date(isoTs);
-        return dt.toLocaleString('id-ID', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      } catch (e) {
-        return isoTs;
-      }
-    }
-
-    /** Format ukuran file (bytes -> KB / MB) */
-    function formatBytes(bytes) {
-      const b = Number(bytes) || 0;
-      if (b < 1024) return `${b} B`;
-      if (b < 1024 * 1024) return `${(b / 1024).toFixed(0)} KB`;
-      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
-    }
-
     /** Format angka ke Rupiah Indonesia */
     function formatRp(amount) {
       const num = Math.round(Number(amount) || 0);
@@ -321,7 +258,7 @@
       return (Number(n) || 0).toLocaleString('id-ID');
     }
 
-    /** Escape HTML untuk mencegah XSS */
+    /** Escape HTML untuk mencegah XSS dari input teks bebas */
     function escHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -336,7 +273,7 @@
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
-    /** Parse angka aman (integer >= min) */
+    /** Parse angka aman (integer >= 0) */
     function safeInt(val, min = 0) {
       const n = parseInt(String(val).replace(/[^\d-]/g, ''), 10);
       if (isNaN(n)) return min;
@@ -344,487 +281,103 @@
     }
 
     /* =========================================================================
-       2. INDEXEDDB PHOTO STORAGE ENGINE + AUTO-KOMPRESI CANVAS
-       ========================================================================= */
-    function openPhotoDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          photoDbAvailable = false;
-          reject(new Error('IndexedDB tidak didukung browser ini.'));
-          return;
-        }
-        const req = indexedDB.open(PHOTO_DB_NAME, PHOTO_DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(PHOTO_STORE_NAME)) {
-            const store = db.createObjectStore(PHOTO_STORE_NAME, { keyPath: 'id' });
-            store.createIndex('scope', 'scope', { unique: false });
-            store.createIndex('targetId', 'targetId', { unique: false });
-          }
-        };
-        req.onsuccess = (e) => {
-          photoDbInstance = e.target.result;
-          resolve(photoDbInstance);
-        };
-        req.onerror = (e) => {
-          photoDbAvailable = false;
-          reject(e.target.error || new Error('Gagal membuka IndexedDB'));
-        };
-      });
-    }
-
-    async function initPhotoStorage() {
-      try {
-        await openPhotoDB();
-        const allPhotos = await dbGetAllPhotos();
-        photoCache.clear();
-        allPhotos.forEach(p => {
-          if (p && p.id) photoCache.set(p.id, p);
-        });
-      } catch (err) {
-        console.warn('Mode memori sementara untuk foto:', err);
-        photoDbAvailable = false;
-      }
-    }
-
-    function dbGetAllPhotos() {
-      return new Promise((resolve, reject) => {
-        if (!photoDbInstance) return resolve(Array.from(photoCache.values()));
-        try {
-          const tx = photoDbInstance.transaction(PHOTO_STORE_NAME, 'readonly');
-          const store = tx.objectStore(PHOTO_STORE_NAME);
-          const req = store.getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => reject(req.error);
-        } catch (err) {
-          reject(err);
-        }
-      });
-    }
-
-    function dbPutPhoto(photoObj) {
-      photoCache.set(photoObj.id, photoObj);
-      return new Promise((resolve) => {
-        if (!photoDbInstance) return resolve(true);
-        try {
-          const tx = photoDbInstance.transaction(PHOTO_STORE_NAME, 'readwrite');
-          const store = tx.objectStore(PHOTO_STORE_NAME);
-          const req = store.put(photoObj);
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (err) {
-          console.error('dbPutPhoto error:', err);
-          resolve(false);
-        }
-      });
-    }
-
-    function dbDeletePhoto(photoId) {
-      photoCache.delete(photoId);
-      return new Promise((resolve) => {
-        if (!photoDbInstance) return resolve(true);
-        try {
-          const tx = photoDbInstance.transaction(PHOTO_STORE_NAME, 'readwrite');
-          const store = tx.objectStore(PHOTO_STORE_NAME);
-          const req = store.delete(photoId);
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (err) {
-          console.error('dbDeletePhoto error:', err);
-          resolve(false);
-        }
-      });
-    }
-
-    function dbClearAllPhotos() {
-      photoCache.clear();
-      return new Promise((resolve) => {
-        if (!photoDbInstance) return resolve(true);
-        try {
-          const tx = photoDbInstance.transaction(PHOTO_STORE_NAME, 'readwrite');
-          const store = tx.objectStore(PHOTO_STORE_NAME);
-          const req = store.clear();
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (err) {
-          console.error('dbClearAllPhotos error:', err);
-          resolve(false);
-        }
-      });
-    }
-
-    /** Auto-kompresi gambar via <canvas>: max 1080px, JPEG kualitas 0.72 */
-    function compressImageFile(file) {
-      return new Promise((resolve, reject) => {
-        if (!file || !file.type.startsWith('image/')) {
-          reject(new Error('File bukan gambar yang valid.'));
-          return;
-        }
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
-          img.onload = () => {
-            try {
-              let width = img.naturalWidth || img.width;
-              let height = img.naturalHeight || img.height;
-
-              // Resize proporsional jika melebihi PHOTO_MAX_DIMENSION
-              if (width > PHOTO_MAX_DIMENSION || height > PHOTO_MAX_DIMENSION) {
-                if (width >= height) {
-                  height = Math.round((height * PHOTO_MAX_DIMENSION) / width);
-                  width = PHOTO_MAX_DIMENSION;
-                } else {
-                  width = Math.round((width * PHOTO_MAX_DIMENSION) / height);
-                  height = PHOTO_MAX_DIMENSION;
-                }
-              }
-
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, width);
-              canvas.height = Math.max(1, height);
-              const ctx = canvas.getContext('2d');
-
-              // Isi latar putih agar PNG transparan tidak jadi hitam saat dikonversi ke JPEG
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-              const dataUrl = canvas.toDataURL('image/jpeg', PHOTO_JPEG_QUALITY);
-              const commaIdx = dataUrl.indexOf(',');
-              const base64Len = commaIdx >= 0 ? dataUrl.length - commaIdx - 1 : dataUrl.length;
-              const sizeBytes = Math.round(base64Len * 0.75);
-
-              resolve({ dataUrl, sizeBytes, width: canvas.width, height: canvas.height });
-            } catch (err) {
-              reject(err);
-            }
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    /** Memicu input kamera atau galeri secara stabil lewat elemen global */
-    function triggerPhotoPicker({ source, scope, targetId, tag, caption }) {
-      pendingPhotoContext = {
-        scope,
-        targetId: targetId || 'session',
-        tag: tag || (scope === 'muatan' ? 'Muatan Pusat' : scope === 'audit' ? 'Setoran' : 'Nota/Bayar'),
-        caption: (caption || '').trim()
-      };
-
-      const inputId = source === 'camera' ? 'global-camera-input' : 'global-gallery-input';
-      const inp = document.getElementById(inputId);
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
-    }
-
-    /** Handler utama setelah user memilih/memotret foto */
-    async function handleGlobalPhotoFiles(event) {
-      const files = Array.from(event.target.files || []);
-      event.target.value = '';
-      if (!files.length || !pendingPhotoContext) return;
-
-      const ctx = { ...pendingPhotoContext };
-      pendingPhotoContext = null;
-
-      showToast(`Mengompres ${files.length} foto bukti...`, 'info');
-      let savedCount = 0;
-      let totalBytes = 0;
-
-      for (const file of files) {
-        try {
-          const compressed = await compressImageFile(file);
-          const photoObj = {
-            id: uid('pho'),
-            scope: ctx.scope,
-            targetId: ctx.targetId,
-            tag: ctx.tag,
-            caption: ctx.caption,
-            createdAt: new Date().toISOString(),
-            sizeBytes: compressed.sizeBytes,
-            dataUrl: compressed.dataUrl
-          };
-
-          await dbPutPhoto(photoObj);
-          attachPhotoIdToState(photoObj);
-          savedCount++;
-          totalBytes += compressed.sizeBytes;
-        } catch (err) {
-          console.error('Gagal kompres foto:', err);
-          showToast(`Gagal memproses salah satu foto: ${err.message}`, 'error');
-        }
-      }
-
-      if (savedCount > 0) {
-        // Kosongkan input caption setelah berhasil tambah foto
-        if (ctx.scope === 'audit') photoWidgetDraft.audit.caption = '';
-        if (ctx.scope === 'muatan') photoWidgetDraft.muatan.caption = '';
-        if (ctx.scope === 'outlet' && activeVisitModal && activeVisitModal.outletId === ctx.targetId) {
-          activeVisitModal.photoCaption = '';
-        }
-
-        saveState();
-        showToast(`${savedCount} foto tersimpan (${formatBytes(totalBytes)}).`, 'success');
-
-        // Refresh tampilan sesuai lokasi aktif
-        if (activeVisitModal && ctx.scope === 'outlet' && activeVisitModal.outletId === ctx.targetId) {
-          refreshVisitPhotoSection();
-          // Juga update kartu outlet di belakangnya
-          renderAll();
-        } else {
-          renderAll();
-        }
-      }
-    }
-
-    /** Menghubungkan ID foto ke struktur appState.session */
-    function attachPhotoIdToState(photoObj) {
-      ensureSessionPhotoContainers(appState.session);
-      if (photoObj.scope === 'muatan') {
-        appState.session.muatanPhotoIds.push(photoObj.id);
-      } else if (photoObj.scope === 'audit') {
-        appState.session.auditPhotoIds.push(photoObj.id);
-      } else if (photoObj.scope === 'outlet') {
-        if (!Array.isArray(appState.session.outletPhotos[photoObj.targetId])) {
-          appState.session.outletPhotos[photoObj.targetId] = [];
-        }
-        appState.session.outletPhotos[photoObj.targetId].push(photoObj.id);
-      }
-    }
-
-    /** Pastikan field foto pada session selalu terdefinisi */
-    function ensureSessionPhotoContainers(session) {
-      if (!Array.isArray(session.muatanPhotoIds)) session.muatanPhotoIds = [];
-      if (!Array.isArray(session.auditPhotoIds)) session.auditPhotoIds = [];
-      if (!session.outletPhotos || typeof session.outletPhotos !== 'object') session.outletPhotos = {};
-    }
-
-    /** Ambil daftar objek foto yang valid dari array ID */
-    function resolvePhotosByIds(ids = []) {
-      return (ids || []).map(id => photoCache.get(id)).filter(Boolean);
-    }
-
-    /** Ambil semua foto bukti sesi hari ini */
-    function getSessionPhotoSummary(session = appState.session) {
-      ensureSessionPhotoContainers(session);
-      const muatan = resolvePhotosByIds(session.muatanPhotoIds);
-      const audit = resolvePhotosByIds(session.auditPhotoIds);
-      let outletTotal = 0;
-      const byOutlet = {};
-      Object.entries(session.outletPhotos || {}).forEach(([oid, ids]) => {
-        const list = resolvePhotosByIds(ids);
-        byOutlet[oid] = list;
-        outletTotal += list.length;
-      });
-      return {
-        muatan,
-        audit,
-        byOutlet,
-        muatanCount: muatan.length,
-        auditCount: audit.length,
-        outletCount: outletTotal,
-        totalCount: muatan.length + audit.length + outletTotal
-      };
-    }
-
-    /** Hitung total pemakaian ruang IndexedDB */
-    function getPhotoStorageStats() {
-      let totalBytes = 0;
-      let count = 0;
-      photoCache.forEach(p => {
-        count++;
-        totalBytes += Number(p.sizeBytes) || Math.round((p.dataUrl?.length || 0) * 0.75);
-      });
-      return { count, totalBytes };
-    }
-
-    /** Hapus satu foto dari IndexedDB & semua referensi */
-    function confirmDeletePhoto(photoId, event = null) {
-      if (event) event.stopPropagation();
-      const photo = photoCache.get(photoId);
-      openConfirmDialog({
-        title: 'Hapus Foto Bukti?',
-        message: `Foto kategori "${photo?.tag || 'Bukti'}" ini akan dihapus permanen dari penyimpanan HP.`,
-        confirmText: 'Ya, Hapus Foto',
-        danger: true,
-        onConfirm: async () => {
-          await removePhotoCompletely(photoId);
-          showToast('Foto bukti dihapus.', 'info');
-        }
-      });
-    }
-
-    async function removePhotoCompletely(photoId) {
-      await dbDeletePhoto(photoId);
-
-      // Bersihkan dari session aktif
-      ensureSessionPhotoContainers(appState.session);
-      appState.session.muatanPhotoIds = appState.session.muatanPhotoIds.filter(id => id !== photoId);
-      appState.session.auditPhotoIds = appState.session.auditPhotoIds.filter(id => id !== photoId);
-      Object.keys(appState.session.outletPhotos).forEach(oid => {
-        appState.session.outletPhotos[oid] = (appState.session.outletPhotos[oid] || []).filter(id => id !== photoId);
-      });
-
-      // Bersihkan dari arsip riwayat jika ada
-      (appState.history || []).forEach(h => {
-        if (!h.photos) return;
-        h.photos.muatan = (h.photos.muatan || []).filter(id => id !== photoId);
-        h.photos.audit = (h.photos.audit || []).filter(id => id !== photoId);
-        if (h.photos.outlets) {
-          Object.keys(h.photos.outlets).forEach(oid => {
-            h.photos.outlets[oid].ids = (h.photos.outlets[oid].ids || []).filter(id => id !== photoId);
-          });
-        }
-      });
-
-      saveState();
-
-      // Jika Lightbox sedang terbuka, perbarui atau tutup
-      if (activeLightbox) {
-        activeLightbox.photoIds = activeLightbox.photoIds.filter(id => id !== photoId);
-        if (activeLightbox.photoIds.length === 0) {
-          closeLightbox();
-        } else {
-          activeLightbox.index = Math.min(activeLightbox.index, activeLightbox.photoIds.length - 1);
-          renderLightbox();
-        }
-      }
-
-      // Perbarui modal kunjungan jika sedang terbuka
-      if (activeVisitModal) {
-        refreshVisitPhotoSection();
-      }
-
-      renderAll();
-    }
-
-    /** Kumpulkan semua ID foto yang masih direferensikan oleh sesi aktif atau riwayat */
-    function getAllReferencedPhotoIds() {
-      const set = new Set();
-      ensureSessionPhotoContainers(appState.session);
-      appState.session.muatanPhotoIds.forEach(id => set.add(id));
-      appState.session.auditPhotoIds.forEach(id => set.add(id));
-      Object.values(appState.session.outletPhotos).forEach(arr => (arr || []).forEach(id => set.add(id)));
-
-      (appState.history || []).forEach(h => {
-        if (!h.photos) return;
-        (h.photos.muatan || []).forEach(id => set.add(id));
-        (h.photos.audit || []).forEach(id => set.add(id));
-        if (h.photos.outlets) {
-          Object.values(h.photos.outlets).forEach(o => (o.ids || []).forEach(id => set.add(id)));
-        }
-      });
-      return set;
-    }
-
-    /* =========================================================================
-       3. DATA CONTOH REALISTIS & DATA KOSONG
+       2. DATA CONTOH REALISTIS & DATA KOSONG
        ========================================================================= */
     function createSampleData() {
       const today = getTodayISO();
       const items = [
-        { id: 'itm_singkong', name: 'Keripik Singkong',   price: 5000 },
-        { id: 'itm_makaroni', name: 'Makaroni Pedas',     price: 4000 },
-        { id: 'itm_basreng',  name: 'Basreng Daun Jeruk', price: 5000 },
-        { id: 'itm_kacang',   name: 'Kacang Telur',       price: 4500 },
-        { id: 'itm_balado',   name: 'Stik Balado',        price: 3500 },
+        { id: 'itm_risoles', name: 'Risoles Mayo', price: 3000 },
+        { id: 'itm_pastel',  name: 'Pastel Ayam',  price: 3000 },
+        { id: 'itm_lemper',  name: 'Lemper Ayam',  price: 2500 },
+        { id: 'itm_donat',   name: 'Donat Kentang', price: 3500 },
+        { id: 'itm_lumpur',  name: 'Kue Lumpur',   price: 2500 },
       ];
 
       const outlets = [
         {
-          id: 'out_siti',
-          name: 'Warung Bu Siti',
-          address: 'Jl. Merdeka No. 12',
+          id: 'out_1',
+          name: 'Warkop Mas Budi',
+          address: 'Jl. Merdeka No. 14',
           notes: 'Buka jam 06.00, biasa bayar tunai',
-          defaultDelivery: { itm_singkong: 10, itm_makaroni: 10, itm_basreng: 8, itm_kacang: 8, itm_balado: 10 },
-          prevStock:       { itm_singkong: 10, itm_makaroni: 10, itm_basreng: 8, itm_kacang: 8, itm_balado: 10 }
+          defaultDelivery: { itm_risoles: 10, itm_pastel: 10, itm_lemper: 10, itm_donat: 8, itm_lumpur: 10 },
+          prevStock:       { itm_risoles: 10, itm_pastel: 10, itm_lemper: 10, itm_donat: 8, itm_lumpur: 10 }
         },
         {
-          id: 'out_berkah',
-          name: 'Toko Berkah',
-          address: 'Depan Pasar Baru Blok B',
-          notes: 'Sering bayar Transfer / QRIS',
-          defaultDelivery: { itm_singkong: 12, itm_makaroni: 12, itm_basreng: 10, itm_kacang: 10, itm_balado: 10 },
-          prevStock:       { itm_singkong: 12, itm_makaroni: 12, itm_basreng: 10, itm_kacang: 10, itm_balado: 10 }
+          id: 'out_2',
+          name: 'Kantin Ibu Sari',
+          address: 'Depan SDN 02 Kota',
+          notes: 'Sering bayar QRIS / Transfer',
+          defaultDelivery: { itm_risoles: 15, itm_pastel: 12, itm_lemper: 10, itm_donat: 10, itm_lumpur: 10 },
+          prevStock:       { itm_risoles: 15, itm_pastel: 12, itm_lemper: 10, itm_donat: 10, itm_lumpur: 10 }
         },
         {
-          id: 'out_budi',
-          name: 'Kios Pak Budi',
+          id: 'out_3',
+          name: 'Toko Kelontong Berkah',
           address: 'Jl. Ahmad Yani Kav. 5',
-          notes: 'Kadang ada retur makaroni',
-          defaultDelivery: { itm_singkong: 8, itm_makaroni: 10, itm_basreng: 8, itm_kacang: 6, itm_balado: 8 },
-          prevStock:       { itm_singkong: 8, itm_makaroni: 10, itm_basreng: 8, itm_kacang: 6, itm_balado: 8 }
+          notes: 'Kadang ada kasbon kecil',
+          defaultDelivery: { itm_risoles: 10, itm_pastel: 8, itm_lemper: 10, itm_donat: 6, itm_lumpur: 8 },
+          prevStock:       { itm_risoles: 10, itm_pastel: 8, itm_lemper: 10, itm_donat: 6, itm_lumpur: 8 }
         },
         {
-          id: 'out_jaya',
-          name: 'Minimarket Jaya',
-          address: 'Simpang Tiga Raya No. 88',
-          notes: 'Kirim sebelum jam 10 pagi, wajib foto nota',
-          defaultDelivery: { itm_singkong: 15, itm_makaroni: 12, itm_basreng: 12, itm_kacang: 10, itm_balado: 12 },
-          prevStock:       { itm_singkong: 15, itm_makaroni: 12, itm_basreng: 12, itm_kacang: 10, itm_balado: 12 }
+          id: 'out_4',
+          name: 'Angkringan Cak Eko',
+          address: 'Simpang Tiga Pasar Baru',
+          notes: 'Kirim sore atau pagi sebelum jam 9',
+          defaultDelivery: { itm_risoles: 10, itm_pastel: 10, itm_lemper: 10, itm_donat: 6, itm_lumpur: 12 },
+          prevStock:       { itm_risoles: 10, itm_pastel: 10, itm_lemper: 10, itm_donat: 6, itm_lumpur: 12 }
         }
       ];
 
-      // Total muatan pusat sesuai total paket standar semua outlet
+      // Contoh muatan pusat hari ini sesuai jatah standar semua outlet
       const centralLoad = {
-        itm_singkong: 45,
-        itm_makaroni: 44,
-        itm_basreng: 38,
-        itm_kacang: 34,
-        itm_balado: 40
+        itm_risoles: 45,
+        itm_pastel: 40,
+        itm_lemper: 40,
+        itm_donat: 30,
+        itm_lumpur: 40
       };
 
-      // Warung Bu Siti:
-      // prev = 10*5000 (50k) + 10*4000 (40k) + 8*5000 (40k) + 8*4500 (36k) + 10*3500 (35k) = 201.000
-      // retur = 1 makaroni (4k) + 2 stik balado (7k) = 11.000 => Tagihan = 190.000 => Bayar PAS Tunai 190.000
-      // Toko Berkah:
-      // prev = 12*5000 (60k) + 12*4000 (48k) + 10*5000 (50k) + 10*4500 (45k) + 10*3500 (35k) = 238.000
-      // retur = 2 basreng (10k) => Tagihan = 228.000 => Bayar Transfer 218.000 (MINUS Rp10.000 agar detektor minus terlihat!)
+      // Contoh 2 outlet sudah dikunjungi: 1 Pas (tunai), 1 Minus Rp5.000 agar user langsung melihat Detektor Minus beraksi
+      // Out 1: prev = 10*3000 + 10*3000 + 10*2500 + 8*3500 + 10*2500 = 138.000
+      // retur out 1: 2 lemper (5.000), 1 kue lumpur (2.500) => terjual = 130.500 => bayar pas tunai 130.500
+      // Out 2: prev = 15*3000 + 12*3000 + 10*2500 + 10*3500 + 10*2500 = 166.000
+      // retur out 2: 1 pastel (3.000), 2 donat (7.000) => terjual = 156.000 => bayar transfer 151.000 (kurang 5.000)
       const visits = {
-        out_siti: {
+        out_1: {
           visited: true,
           updatedAt: new Date().toISOString(),
-          returns: { itm_singkong: 0, itm_makaroni: 1, itm_basreng: 0, itm_kacang: 0, itm_balado: 2 },
-          newDelivery: { itm_singkong: 10, itm_makaroni: 10, itm_basreng: 8, itm_kacang: 8, itm_balado: 10 },
+          returns: { itm_risoles: 0, itm_pastel: 0, itm_lemper: 2, itm_donat: 0, itm_lumpur: 1 },
+          newDelivery: { itm_risoles: 10, itm_pastel: 10, itm_lemper: 10, itm_donat: 8, itm_lumpur: 10 },
           paymentMethod: 'tunai',
-          cashPaid: 190000,
+          cashPaid: 130500,
           transferPaid: 0,
-          note: 'Lunas tunai, retur 3 bungkus'
+          note: 'Lunas tunai, retur 3 pcs'
         },
-        out_berkah: {
+        out_2: {
           visited: true,
           updatedAt: new Date().toISOString(),
-          returns: { itm_singkong: 0, itm_makaroni: 0, itm_basreng: 2, itm_kacang: 0, itm_balado: 0 },
-          newDelivery: { itm_singkong: 12, itm_makaroni: 12, itm_basreng: 10, itm_kacang: 10, itm_balado: 10 },
+          returns: { itm_risoles: 0, itm_pastel: 1, itm_lemper: 0, itm_donat: 2, itm_lumpur: 0 },
+          newDelivery: { itm_risoles: 15, itm_pastel: 12, itm_lemper: 10, itm_donat: 10, itm_lumpur: 10 },
           paymentMethod: 'transfer',
           cashPaid: 0,
-          transferPaid: 218000,
-          note: 'Kurang Rp10.000 (salah hitung transfer, dilunasi besok)'
+          transferPaid: 151000,
+          note: 'Kurang Rp5.000 (uang kembalian habis, dilunasi besok)'
         }
       };
 
       return {
-        version: 2,
+        version: 1,
         items,
         outlets,
         session: {
           date: today,
           centralLoad,
           visits,
-          muatanPhotoIds: [],
-          auditPhotoIds: [],
-          outletPhotos: {},
           walletAudit: {
-            physicalCash: 175000,
+            physicalCash: 115500,
             physicalCashSet: true,
             opsCost: 15000,
-            opsNote: 'Bensin & Parkir'
+            opsNote: 'Bensin Pertalite & Parkir'
           }
         },
         history: []
@@ -833,16 +386,13 @@
 
     function createEmptyData() {
       return {
-        version: 2,
+        version: 1,
         items: [],
         outlets: [],
         session: {
           date: getTodayISO(),
           centralLoad: {},
           visits: {},
-          muatanPhotoIds: [],
-          auditPhotoIds: [],
-          outletPhotos: {},
           walletAudit: {
             physicalCash: 0,
             physicalCashSet: false,
@@ -855,7 +405,7 @@
     }
 
     /* =========================================================================
-       4. STATE MANAGEMENT & PERSISTENSI LOCALSTORAGE
+       3. STATE MANAGEMENT & PERSISTENSI LOCALSTORAGE
        ========================================================================= */
     let appState = loadState();
 
@@ -871,10 +421,10 @@
         if (!parsed || !Array.isArray(parsed.items) || !Array.isArray(parsed.outlets) || !parsed.session) {
           throw new Error('Struktur data tidak valid');
         }
+        // Pastikan field opsional selalu ada
         parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
         parsed.session.centralLoad = parsed.session.centralLoad || {};
         parsed.session.visits = parsed.session.visits || {};
-        ensureSessionPhotoContainers(parsed.session);
         parsed.session.walletAudit = parsed.session.walletAudit || {
           physicalCash: 0,
           physicalCashSet: false,
@@ -899,8 +449,9 @@
     }
 
     /* =========================================================================
-       5. MESIN PERHITUNGAN & AUDIT ANTI-MINUS (CORE ENGINE)
+       4. MESIN PERHITUNGAN & AUDIT ANTI-MINUS (CORE ENGINE)
        ========================================================================= */
+    /** Hitung detail sebuah kunjungan outlet berdasarkan data items & outlet */
     function computeOutletMetrics(outlet, visit, items = appState.items) {
       const visited = Boolean(visit && visit.visited);
       let prevQtyTotal = 0;
@@ -915,7 +466,7 @@
         const rawRet = visited ? Math.max(0, Number(visit.returns?.[item.id] || 0)) : 0;
         const ret = Math.min(prev, rawRet);
         const sold = visited ? Math.max(0, prev - ret) : 0;
-        const subtotal = sold * item.price;
+        const subtotal = sold * priceOf(outlet, item);
         const sent = visited ? Math.max(0, Number(visit.newDelivery?.[item.id] || 0)) : 0;
 
         prevQtyTotal += prev;
@@ -925,7 +476,16 @@
         totalDue += subtotal;
         newDeliveryQtyTotal += sent;
 
-        return { itemId: item.id, name: item.name, price: item.price, prev, ret, sold, subtotal, sent };
+        return {
+          itemId: item.id,
+          name: item.name,
+          price: item.price,
+          prev,
+          ret,
+          sold,
+          subtotal,
+          sent
+        };
       });
 
       const cashPaid = visited ? Math.max(0, Number(visit.cashPaid || 0)) : 0;
@@ -933,7 +493,7 @@
       const totalPaid = cashPaid + transferPaid;
       const diff = visited ? (totalPaid - totalDue) : 0;
 
-      let status = 'pending';
+      let status = 'pending'; // 'pending' | 'pas' | 'minus' | 'lebih'
       if (visited) {
         if (diff === 0) status = 'pas';
         else if (diff < 0) status = 'minus';
@@ -961,6 +521,7 @@
       };
     }
 
+    /** Hitung audit menyeluruh untuk satu sesi (bisa dipakai sesi aktif maupun riwayat) */
     function computeFullAudit(data = appState) {
       const items = data.items || [];
       const outlets = data.outlets || [];
@@ -972,6 +533,7 @@
       const underpaidOutlets = visitedList.filter(m => m.diff < 0);
       const overpaidOutlets = visitedList.filter(m => m.diff > 0);
 
+      // Ringkasan omzet & uang masuk
       let totalDueAll = 0;
       let totalCashIn = 0;
       let totalTransferIn = 0;
@@ -991,6 +553,7 @@
       const totalPaidAll = totalCashIn + totalTransferIn;
       const tagihanDiff = totalPaidAll - totalDueAll;
 
+      // Audit Muatan per jajan
       let totalLoadedQty = 0;
       let totalLoadedValue = 0;
       let totalRemainingInMotor = 0;
@@ -1044,6 +607,7 @@
         };
       });
 
+      // Audit Dompet (Uang Fisik)
       const wallet = session.walletAudit || { physicalCash: 0, physicalCashSet: false, opsCost: 0, opsNote: '' };
       const opsCost = Math.max(0, Number(wallet.opsCost || 0));
       const expectedCashInHand = totalCashIn - opsCost;
@@ -1052,12 +616,13 @@
       const walletDiff = physicalCashSet ? (physicalCash - expectedCashInHand) : 0;
       const totalSetorPusat = expectedCashInHand + totalTransferIn;
 
+      // Status Keseluruhan Anti-Minus
       const hasStockIssue = overloadedItems.length > 0;
       const hasOutletMinus = underpaidOutlets.length > 0;
       const hasWalletMinus = physicalCashSet && walletDiff < 0;
       const hasAnyMinus = hasStockIssue || hasOutletMinus || hasWalletMinus;
 
-      let overallStatus = 'aman';
+      let overallStatus = 'aman'; // 'aman' | 'minus' | 'progress'
       let overallLabel = 'PAS / AMAN';
       let overallSub = 'Semua hitungan sinkron, tidak ada minus.';
 
@@ -1127,6 +692,7 @@
       };
     }
 
+    /** Hitung sisa stok motor untuk sebuah item, mengecualikan outlet tertentu (dipakai di modal kunjungan) */
     function getAvailableMotorStock(itemId, excludeOutletId = null) {
       const loaded = Math.max(0, Number(appState.session.centralLoad?.[itemId] || 0));
       let sentOther = 0;
@@ -1141,265 +707,7 @@
     }
 
     /* =========================================================================
-       6. KOMPONEN UI FOTO REUSABLE (THUMBNAIL GRID & WIDGET KAMERA/GALERI)
-       ========================================================================= */
-    function getTagBadgeStyle(tag) {
-      switch (tag) {
-        case 'Retur': return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-        case 'Transfer': return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
-        case 'Nota/Bayar': return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-        case 'Kiriman': return 'bg-violet-500/20 text-violet-300 border-violet-500/40';
-        case 'Muatan Pusat': return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40';
-        case 'Setoran': return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-        default: return 'bg-zinc-800/90 text-zinc-200 border-zinc-700';
-      }
-    }
-
-    /** Render grid thumbnail foto dengan tombol hapus & klik buka Lightbox */
-    function renderPhotoThumbGrid(photos, contextLabel, allowDelete = true) {
-      if (!photos || photos.length === 0) {
-        return `
-          <div class="rounded-xl bg-[#09090b] border border-dashed border-zinc-800 p-4 text-center text-xs text-zinc-500">
-            Belum ada foto bukti terlampir. Gunakan tombol Kamera atau Galeri di atas.
-          </div>
-        `;
-      }
-
-      const idListJson = escHtml(JSON.stringify(photos.map(p => p.id)));
-      const safeLabel = escHtml(contextLabel);
-
-      return `
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-          ${photos.map((p, idx) => `
-            <div onclick="openLightbox(${idListJson}, ${idx}, '${safeLabel}')" class="group relative rounded-xl overflow-hidden bg-[#09090b] border border-zinc-800 hover:border-zinc-500 cursor-pointer transition-all active:scale-[0.98]">
-              <div class="aspect-[4/3] w-full overflow-hidden bg-zinc-950">
-                <img src="${p.dataUrl}" alt="${escHtml(p.tag)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
-              </div>
-
-              <!-- Tag di kiri atas -->
-              <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md ${getTagBadgeStyle(p.tag)}">
-                ${escHtml(p.tag)}
-              </span>
-
-              <!-- Tombol Hapus di kanan atas -->
-              ${allowDelete ? `
-                <button type="button" onclick="confirmDeletePhoto('${p.id}', event)" title="Hapus foto" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-black/75 hover:bg-rose-600 text-zinc-200 hover:text-white border border-white/15 flex items-center justify-center transition-all">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              ` : ''}
-
-              <!-- Footer timestamp & caption -->
-              <div class="p-2 bg-[#111114] border-t border-zinc-800/80 space-y-0.5">
-                <div class="flex items-center justify-between text-[10px] text-zinc-400 tabular-nums">
-                  <span>${formatTimeShort(p.createdAt)}</span>
-                  <span>${formatBytes(p.sizeBytes)}</span>
-                </div>
-                ${p.caption ? `<div class="text-[11px] text-zinc-200 truncate">${escHtml(p.caption)}</div>` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    /** Render widget unggah & galeri foto untuk Tab Audit & Tab Muatan */
-    function renderScopePhotoWidget({ scope, title, subtitle, tags, photos }) {
-      const draft = photoWidgetDraft[scope];
-      const contextLabel = scope === 'muatan' ? 'Muatan Pusat' : 'Setoran / Audit Kas';
-
-      return `
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
-                <i data-lucide="camera" class="w-4 h-4 text-zinc-200"></i>
-              </div>
-              <div>
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                  <span>${escHtml(title)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-200 tabular-nums">${photos.length} foto</span>
-                </h3>
-                <p class="text-xs text-zinc-400 mt-0.5">${escHtml(subtitle)}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pemilih Kategori Tag & Keterangan Singkat -->
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap gap-1.5">
-              ${tags.map(t => `
-                <button type="button" onclick="photoWidgetDraft['${scope}'].tag='${t}'; renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${draft.tag === t ? 'bg-zinc-100 text-zinc-950 border-zinc-100' : 'bg-[#09090b] text-zinc-400 border-zinc-800 hover:text-zinc-200'}">
-                  ${escHtml(t)}
-                </button>
-              `).join('')}
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <input
-                type="text"
-                value="${escHtml(draft.caption)}"
-                oninput="photoWidgetDraft['${scope}'].caption = this.value"
-                placeholder="Keterangan singkat (opsional, misal: Nota ambil pagi / Setor tunai)..."
-                class="sm:col-span-6 px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-zinc-500 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none"
-              />
-              <button type="button" onclick="triggerPhotoPicker({ source: 'camera', scope: '${scope}', targetId: 'session', tag: photoWidgetDraft['${scope}'].tag, caption: photoWidgetDraft['${scope}'].caption })" class="sm:col-span-3 py-2.5 px-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-2">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <span>Ambil Foto</span>
-              </button>
-              <button type="button" onclick="triggerPhotoPicker({ source: 'gallery', scope: '${scope}', targetId: 'session', tag: photoWidgetDraft['${scope}'].tag, caption: photoWidgetDraft['${scope}'].caption })" class="sm:col-span-3 py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-2">
-                <i data-lucide="image-plus" class="w-4 h-4"></i>
-                <span>Pilih Galeri</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Grid Thumbnail Foto -->
-          ${renderPhotoThumbGrid(photos, contextLabel, true)}
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       7. LIGHTBOX PREVIEW FOTO FULLSCREEN (GLOBAL)
-       ========================================================================= */
-    function openLightbox(photoIds, startIndex = 0, contextLabel = '') {
-      const validIds = (photoIds || []).filter(id => photoCache.has(id));
-      if (!validIds.length) {
-        showToast('Foto tidak ditemukan di penyimpanan.', 'warning');
-        return;
-      }
-      activeLightbox = {
-        photoIds: validIds,
-        index: Math.max(0, Math.min(startIndex, validIds.length - 1)),
-        contextLabel
-      };
-      renderLightbox();
-    }
-
-    function renderLightbox() {
-      const root = document.getElementById('lightbox-root');
-      if (!activeLightbox || !activeLightbox.photoIds.length) {
-        closeLightbox();
-        return;
-      }
-
-      const photoId = activeLightbox.photoIds[activeLightbox.index];
-      const photo = photoCache.get(photoId);
-      if (!photo) {
-        closeLightbox();
-        return;
-      }
-
-      const total = activeLightbox.photoIds.length;
-      const idx = activeLightbox.index;
-
-      // Tentukan label lokasi foto
-      let locLabel = activeLightbox.contextLabel;
-      if (!locLabel) {
-        if (photo.scope === 'muatan') locLabel = 'Muatan Pusat';
-        else if (photo.scope === 'audit') locLabel = 'Setoran / Uang Fisik';
-        else {
-          const out = appState.outlets.find(o => o.id === photo.targetId);
-          locLabel = out ? out.name : 'Kunjungan Outlet';
-        }
-      }
-
-      root.classList.remove('hidden');
-      root.innerHTML = `
-        <div class="fixed inset-0 bg-black/95 backdrop-blur-md flex flex-col justify-between animate-fade-up" onclick="if(event.target===this) closeLightbox()">
-          <!-- Top Bar -->
-          <div class="px-4 py-3.5 border-b border-zinc-800/80 bg-black/60 flex items-center justify-between gap-3 shrink-0">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getTagBadgeStyle(photo.tag)}">${escHtml(photo.tag)}</span>
-                <span class="text-sm font-bold text-white truncate">${escHtml(locLabel)}</span>
-                ${total > 1 ? `<span class="text-xs text-zinc-400 tabular-nums">(${idx + 1}/${total})</span>` : ''}
-              </div>
-              <div class="text-[11px] text-zinc-400 mt-0.5 tabular-nums">
-                ${formatDateTimeFull(photo.createdAt)} • ${formatBytes(photo.sizeBytes)}
-              </div>
-            </div>
-            <button type="button" onclick="closeLightbox()" class="w-10 h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-          </div>
-
-          <!-- Center Image Area -->
-          <div class="relative flex-1 flex items-center justify-center p-3 overflow-hidden" onclick="if(event.target===this) closeLightbox()">
-            ${total > 1 ? `
-              <button type="button" onclick="stepLightbox(-1)" class="absolute left-3 z-10 w-11 h-11 rounded-full bg-black/75 hover:bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center active:scale-95">
-                <i data-lucide="chevron-left" class="w-6 h-6"></i>
-              </button>
-            ` : ''}
-
-            <img src="${photo.dataUrl}" alt="${escHtml(photo.tag)}" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl select-none" />
-
-            ${total > 1 ? `
-              <button type="button" onclick="stepLightbox(1)" class="absolute right-3 z-10 w-11 h-11 rounded-full bg-black/75 hover:bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center active:scale-95">
-                <i data-lucide="chevron-right" class="w-6 h-6"></i>
-              </button>
-            ` : ''}
-          </div>
-
-          <!-- Bottom Bar: Caption + Download + Hapus -->
-          <div class="px-4 py-4 border-t border-zinc-800/80 bg-black/70 space-y-3 shrink-0 pb-safe">
-            ${photo.caption ? `
-              <div class="text-xs sm:text-sm text-zinc-200 text-center max-w-2xl mx-auto">
-                "${escHtml(photo.caption)}"
-              </div>
-            ` : ''}
-
-            <div class="flex items-center justify-center gap-2.5 max-w-md mx-auto">
-              <button type="button" onclick="downloadPhoto('${photo.id}')" class="flex-1 py-3 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>Download Foto</span>
-              </button>
-              <button type="button" onclick="confirmDeletePhoto('${photo.id}')" class="py-3 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                <span>Hapus</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function stepLightbox(delta) {
-      if (!activeLightbox || activeLightbox.photoIds.length <= 1) return;
-      const len = activeLightbox.photoIds.length;
-      activeLightbox.index = (activeLightbox.index + delta + len) % len;
-      renderLightbox();
-    }
-
-    function closeLightbox() {
-      const root = document.getElementById('lightbox-root');
-      root.classList.add('hidden');
-      root.innerHTML = '';
-      activeLightbox = null;
-    }
-
-    function downloadPhoto(photoId) {
-      const photo = photoCache.get(photoId);
-      if (!photo) return;
-      try {
-        const a = document.createElement('a');
-        a.href = photo.dataUrl;
-        const safeTag = (photo.tag || 'bukti').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const ts = (photo.createdAt || '').slice(0, 16).replace(/[:T]/g, '-');
-        a.download = `kurirtrack-${safeTag}-${ts || photo.id}.jpg`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast('Foto sedang diunduh.', 'success');
-      } catch (err) {
-        showToast('Gagal mengunduh foto.', 'error');
-      }
-    }
-
-    /* =========================================================================
-       8. NAVIGASI & RENDER UTAMA
+       5. NAVIGASI & RENDER UTAMA
        ========================================================================= */
     function switchTab(tab) {
       activeTab = tab;
@@ -1413,6 +721,7 @@
     }
 
     function updateNavStyles(audit) {
+      // Desktop nav
       document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
         btn.className = isActive
@@ -1420,6 +729,7 @@
           : 'nav-btn-desktop px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60';
       });
 
+      // Mobile nav
       document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
         btn.className = isActive
@@ -1427,9 +737,13 @@
           : 'nav-btn-mobile flex flex-col items-center justify-center py-2 rounded-xl transition-all active:scale-95 text-zinc-500 hover:text-zinc-300 relative';
       });
 
+      // Titik merah kecil di tab Outlet jika ada outlet minus
       const badge = document.getElementById('mobile-outlet-badge');
-      if (badge) badge.classList.toggle('hidden', !audit.hasOutletMinus);
+      if (badge) {
+        badge.classList.toggle('hidden', !audit.hasOutletMinus);
+      }
 
+      // Pill status di header kanan
       const pill = document.getElementById('header-status-pill');
       if (pill) {
         if (audit.overallStatus === 'minus') {
@@ -1458,6 +772,9 @@
         container.innerHTML = renderOutletsTab(audit);
       } else if (activeTab === 'master') {
         container.innerHTML = renderMasterTab(audit);
+      } else if (activeTab === 'pantau') {
+        container.innerHTML = renderPantau();
+        initPantau();
       }
 
       if (window.lucide) {
@@ -1466,13 +783,12 @@
     }
 
     /* =========================================================================
-       9. TAB 1: AUDIT & REKAP (DASHBOARD ANTI-MINUS + FOTO SETORAN)
+       6. TAB 1: AUDIT & REKAP (DASHBOARD ANTI-MINUS)
        ========================================================================= */
     function renderAuditTab(audit) {
       const progressPct = audit.outletsCount > 0
         ? Math.round((audit.visitedCount / audit.outletsCount) * 100)
         : 0;
-      const photoSummary = getSessionPhotoSummary(appState.session);
 
       const statusTheme = audit.overallStatus === 'minus'
         ? { bg: 'bg-rose-500/10 border-rose-500/35', text: 'text-rose-400', icon: 'alert-octagon' }
@@ -1517,6 +833,7 @@
 
           <!-- 4 Kartu Ringkasan Atas -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Kartu 1: Progres Outlet -->
             <div onclick="switchTab('outlets')" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-zinc-700 transition-all">
               <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
                 <span>Progres Outlet</span>
@@ -1528,9 +845,10 @@
               <div class="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
                 <div class="h-full bg-zinc-100 rounded-full transition-all" style="width:${progressPct}%"></div>
               </div>
-              <p class="text-[11px] text-zinc-400 mt-1.5">${progressPct}% selesai • ${photoSummary.totalCount} foto bukti</p>
+              <p class="text-[11px] text-zinc-400 mt-1.5">${progressPct}% selesai dikunjungi</p>
             </div>
 
+            <!-- Kartu 2: Total Omzet Terjual -->
             <div class="glass-card rounded-2xl p-4">
               <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
                 <span>Omzet Terjual</span>
@@ -1542,6 +860,7 @@
               </p>
             </div>
 
+            <!-- Kartu 3: Total Uang Masuk -->
             <div class="glass-card rounded-2xl p-4">
               <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
                 <span>Total Uang Masuk</span>
@@ -1554,6 +873,7 @@
               </div>
             </div>
 
+            <!-- Kartu 4: Status Audit Keseluruhan -->
             <div id="overall-status-card" class="rounded-2xl p-4 border ${statusTheme.bg} transition-all">
               <div class="flex items-center justify-between ${statusTheme.text} text-xs font-semibold mb-2">
                 <span>Status Audit</span>
@@ -1575,8 +895,13 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <!-- DETEKTOR A: AUDIT MUATAN BARANG -->
               ${renderDetectorStockCard(audit)}
+
+              <!-- DETEKTOR B: AUDIT TAGIHAN OUTLET -->
               ${renderDetectorTagihanCard(audit)}
+
+              <!-- DETEKTOR C: AUDIT UANG FISIK (CEK DOMPET) -->
               ${renderDetectorWalletCard(audit)}
             </div>
           </div>
@@ -1607,19 +932,11 @@
               </div>
             </div>
           </div>
-
-          <!-- ==================== BARU: FOTO BUKTI SETORAN / UANG FISIK ==================== -->
-          ${renderScopePhotoWidget({
-            scope: 'audit',
-            title: 'Foto Bukti Setoran / Uang Fisik',
-            subtitle: 'Foto uang tunai saat disetor, struk bensin/parkir, atau bukti transfer setor ke pusat.',
-            tags: AUDIT_PHOTO_TAGS,
-            photos: photoSummary.audit
-          })}
         </div>
       `;
     }
 
+    /** Detektor A: Audit Muatan Barang */
     function renderDetectorStockCard(audit) {
       let badgeHtml = '';
       let borderClass = 'border-zinc-800';
@@ -1695,6 +1012,7 @@
       `;
     }
 
+    /** Detektor B: Audit Tagihan Outlet */
     function renderDetectorTagihanCard(audit) {
       let badgeHtml = '';
       let borderClass = 'border-zinc-800';
@@ -1773,6 +1091,7 @@
       `;
     }
 
+    /** Detektor C: Audit Uang Fisik (Cek Dompet) */
     function renderDetectorWalletCard(audit) {
       const wallet = appState.session.walletAudit;
       const physVal = wallet.physicalCashSet ? wallet.physicalCash : '';
@@ -1794,6 +1113,7 @@
               <div id="wallet-badge-slot">${buildWalletBadgeHtml(audit)}</div>
             </div>
 
+            <!-- Input Biaya Operasional -->
             <div>
               <label class="block text-[11px] text-zinc-400 mb-1">Biaya Operasional (Bensin / Parkir)</label>
               <div class="relative">
@@ -1810,6 +1130,7 @@
               </div>
             </div>
 
+            <!-- Input Uang Tunai Fisik di Tangan -->
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="text-[11px] text-zinc-300 font-medium">Uang Tunai di Tangan Saat Ini</label>
@@ -1832,6 +1153,7 @@
               </div>
             </div>
 
+            <!-- Hasil Perhitungan Real-Time (di-update tanpa hilangkan fokus input) -->
             <div id="wallet-audit-result">
               ${buildWalletResultHtml(audit)}
             </div>
@@ -1873,7 +1195,7 @@
           <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1">
             <div class="text-xs font-bold text-rose-400">MINUS ${formatRp(Math.abs(audit.walletDiff))}</div>
             <p class="text-[11px] text-rose-200/90 leading-relaxed">
-              <strong>Diagnosa:</strong> Uang fisik kurang dari catatan. Cek: salah kasih kembalian, biaya bensin/parkir belum dicatat, ada outlet bayar transfer tapi tertulis tunai, atau uang terselip.
+              <strong>Diagnosa:</strong> Uang fisik kurang dari catatan. Cek kemungkinan: salah kasih kembalian, biaya bensin/parkir/makan belum dicatat, ada outlet yang bayar transfer tapi tertulis tunai, atau uang terselip.
             </p>
           </div>
         `;
@@ -1882,7 +1204,7 @@
           <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1">
             <div class="text-xs font-bold text-sky-400">LEBIH ${formatRp(audit.walletDiff)}</div>
             <p class="text-[11px] text-sky-200/90 leading-relaxed">
-              <strong>Diagnosa:</strong> Uang di tangan lebih banyak dari catatan. Cek: pembayaran outlet belum diinput, salah ketik nominal, atau uang pribadi ikut tercampur.
+              <strong>Diagnosa:</strong> Uang di tangan lebih banyak dari catatan. Cek kemungkinan: ada pembayaran outlet yang belum diinput, salah ketik nominal, atau uang pribadi ikut tercampur.
             </p>
           </div>
         `;
@@ -1899,6 +1221,7 @@
       `;
     }
 
+    /** Handler input dompet tanpa re-render penuh agar fokus keyboard tetap aman */
     function handleWalletInput(field, rawValue) {
       if (field === 'opsCost') {
         appState.session.walletAudit.opsCost = rawValue === '' ? 0 : safeInt(rawValue, 0);
@@ -1934,6 +1257,7 @@
       const setorTotalEl = document.getElementById('setor-total-val');
       if (setorTotalEl) setorTotalEl.textContent = formatRp(audit.totalSetorPusat);
 
+      // Update kartu status keseluruhan
       const statusCard = document.getElementById('overall-status-card');
       if (statusCard) {
         const theme = audit.overallStatus === 'minus'
@@ -1974,31 +1298,20 @@
     }
 
     /* =========================================================================
-       10. TAB 2: MUATAN PUSAT (+ FOTO BUKTI MUATAN / NOTA PUSAT)
+       7. TAB 2: MUATAN PUSAT (BARANG BAWAAN HARI INI)
        ========================================================================= */
     function renderLoadTab(audit) {
-      const photoSummary = getSessionPhotoSummary(appState.session);
-
       if (appState.items.length === 0) {
         return `
-          <div class="space-y-5">
-            <div class="glass-card rounded-2xl p-8 text-center space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 mx-auto flex items-center justify-center">
-                <i data-lucide="package-x" class="w-6 h-6 text-zinc-400"></i>
-              </div>
-              <h3 class="text-base font-bold text-white">Belum Ada Daftar Jajan</h3>
-              <p class="text-xs text-zinc-400 max-w-sm mx-auto">Tambahkan macam-macam jajan terlebih dahulu di menu Master & Riwayat agar bisa mengisi muatan dari pusat.</p>
-              <button onclick="activeMasterSub='items'; switchTab('master')" class="px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-semibold">
-                Tambah Master Jajan
-              </button>
+          <div class="glass-card rounded-2xl p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 mx-auto flex items-center justify-center">
+              <i data-lucide="package-x" class="w-6 h-6 text-zinc-400"></i>
             </div>
-            ${renderScopePhotoWidget({
-              scope: 'muatan',
-              title: 'Foto Bukti Muatan / Nota Pusat',
-              subtitle: 'Foto nota pengambilan barang dari pusat atau kondisi dus/keranjang sebelum berangkat.',
-              tags: MUATAN_PHOTO_TAGS,
-              photos: photoSummary.muatan
-            })}
+            <h3 class="text-base font-bold text-white">Belum Ada Daftar Jajan</h3>
+            <p class="text-xs text-zinc-400 max-w-sm mx-auto">Tambahkan macam-macam jajan terlebih dahulu di menu Master & Riwayat agar bisa mengisi muatan dari pusat.</p>
+            <button onclick="activeMasterSub='items'; switchTab('master')" class="px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-semibold">
+              Tambah Master Jajan
+            </button>
           </div>
         `;
       }
@@ -2027,15 +1340,6 @@
             ${buildLoadSummaryCardsHtml(audit)}
           </div>
 
-          <!-- BARU: Widget Foto Bukti Muatan / Nota Pusat -->
-          ${renderScopePhotoWidget({
-            scope: 'muatan',
-            title: 'Foto Bukti Muatan / Nota Pusat',
-            subtitle: 'Potret nota ambil barang dari pusat atau foto muatan di motor agar tidak selisih hitungan.',
-            tags: MUATAN_PHOTO_TAGS,
-            photos: photoSummary.muatan
-          })}
-
           <!-- Daftar Input Muatan per Jajan -->
           <div class="space-y-3">
             ${audit.itemAudit.map(row => {
@@ -2043,6 +1347,7 @@
               return `
                 <div class="glass-card rounded-2xl p-4 ${isOver ? 'border-rose-500/40' : ''}" id="load-row-${row.itemId}">
                   <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Info Jajan -->
                     <div class="flex items-center justify-between lg:w-64 shrink-0">
                       <div>
                         <div class="text-sm font-bold text-white">${escHtml(row.name)}</div>
@@ -2054,6 +1359,7 @@
                       </div>
                     </div>
 
+                    <!-- Kontrol Steppers -5, -1, Input, +1, +5 -->
                     <div class="flex items-center gap-1.5 justify-between sm:justify-start">
                       <button type="button" onclick="adjustCentralLoad('${row.itemId}', -5)" class="h-10 px-2.5 sm:px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition-all">-5</button>
                       <button type="button" onclick="adjustCentralLoad('${row.itemId}', -1)" class="h-10 w-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm font-bold text-zinc-200 active:scale-95 transition-all">-1</button>
@@ -2070,6 +1376,7 @@
                       <button type="button" onclick="adjustCentralLoad('${row.itemId}', 5)" class="h-10 px-2.5 sm:px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition-all">+5</button>
                     </div>
 
+                    <!-- Statistik Real-time per Jajan -->
                     <div class="grid grid-cols-3 gap-2 lg:w-80 text-center" id="load-stats-${row.itemId}">
                       ${buildLoadRowStatsHtml(row)}
                     </div>
@@ -2197,7 +1504,7 @@
     }
 
     /* =========================================================================
-       11. TAB 3: KUNJUNGAN OUTLET (+ BADGE & MINI PREVIEW FOTO DI KARTU)
+       8. TAB 3: KUNJUNGAN OUTLET (INPUT LAPANGAN CEPAT)
        ========================================================================= */
     function renderOutletsTab(audit) {
       const q = outletSearch.trim().toLowerCase();
@@ -2225,10 +1532,11 @@
 
       return `
         <div class="space-y-4">
+          <!-- Header & Pencarian -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-white tracking-tight">Kunjungan Outlet</h2>
-              <p class="text-xs text-zinc-400 mt-0.5">Tap kartu outlet untuk input retur, kirim baru, pembayaran, dan foto bukti.</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Tap kartu outlet untuk input retur, kirim baru, dan pembayaran di lokasi.</p>
             </div>
             <div class="relative w-full sm:w-72">
               <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -2242,6 +1550,7 @@
             </div>
           </div>
 
+          <!-- Filter Status Pills -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
             ${renderFilterPill('all', `Semua (${counts.all})`)}
             ${renderFilterPill('pending', `Belum (${counts.pending})`)}
@@ -2249,6 +1558,7 @@
             ${renderFilterPill('minus', `Minus (${counts.minus})`, counts.minus > 0)}
           </div>
 
+          <!-- Daftar Kartu Outlet -->
           <div id="outlets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${buildOutletsGridHtml(filtered)}
           </div>
@@ -2258,7 +1568,7 @@
 
     function renderFilterPill(key, label, alertRed = false) {
       const active = outletFilter === key;
-      const cls = active
+      let cls = active
         ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-semibold'
         : alertRed
           ? 'bg-rose-500/10 text-rose-400 border-rose-500/30 hover:bg-rose-500/20 font-medium'
@@ -2318,9 +1628,6 @@
 
       return list.map(m => {
         const outlet = appState.outlets.find(o => o.id === m.outletId);
-        const outletPhotos = resolvePhotosByIds(appState.session.outletPhotos?.[m.outletId] || []);
-        const photoIdsJson = escHtml(JSON.stringify(outletPhotos.map(p => p.id)));
-
         let badge = '';
         let cardBorder = 'border-zinc-800 hover:border-zinc-600';
 
@@ -2341,18 +1648,10 @@
           <div onclick="openVisitModal('${m.outletId}')" class="glass-card rounded-2xl p-4 cursor-pointer transition-all active:scale-[0.99] ${cardBorder} flex flex-col justify-between gap-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h3 class="text-base font-bold text-white truncate">${escHtml(m.outletName)}</h3>
-                  ${outletPhotos.length > 0 ? `
-                    <span class="px-1.5 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-[10px] font-semibold text-zinc-200 flex items-center gap-1 shrink-0">
-                      <i data-lucide="camera" class="w-3 h-3 text-emerald-400"></i>
-                      <span>${outletPhotos.length}</span>
-                    </span>
-                  ` : ''}
-                </div>
+                <h3 class="text-base font-bold text-white truncate">${escHtml(m.outletName)}</h3>
                 <p class="text-xs text-zinc-400 truncate mt-0.5">${escHtml(outlet?.address || 'Alamat belum diisi')}</p>
               </div>
-              <div class="shrink-0">${badge}</div>
+              <div class="shrink-0 flex items-center gap-1.5">${badge}${mapsBtn(outlet)}</div>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-xs bg-[#09090b] border border-zinc-800/80 rounded-xl p-2.5">
@@ -2371,25 +1670,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Mini Preview Thumbnail Foto di Kartu Outlet -->
-            ${outletPhotos.length > 0 ? `
-              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
-                <div class="flex items-center gap-1.5">
-                  ${outletPhotos.slice(0, 3).map((p, idx) => `
-                    <button type="button" onclick="openLightbox(${photoIdsJson}, ${idx}, '${escHtml(m.outletName)}')" class="w-11 h-11 rounded-lg overflow-hidden border border-zinc-700 hover:border-white shrink-0 relative">
-                      <img src="${p.dataUrl}" alt="${escHtml(p.tag)}" class="w-full h-full object-cover" />
-                    </button>
-                  `).join('')}
-                  ${outletPhotos.length > 3 ? `
-                    <button type="button" onclick="openLightbox(${photoIdsJson}, 3, '${escHtml(m.outletName)}')" class="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-200 flex items-center justify-center">
-                      +${outletPhotos.length - 3}
-                    </button>
-                  ` : ''}
-                </div>
-                <span class="text-[11px] text-zinc-400 truncate">Tap foto untuk perbesar</span>
-              </div>
-            ` : ''}
 
             ${m.visited ? `
               <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-0.5">
@@ -2416,7 +1696,7 @@
     }
 
     /* =========================================================================
-       12. MODAL DETAIL KUNJUNGAN OUTLET (+ BUKTI FOTO KUNJUNGAN)
+       9. MODAL DETAIL KUNJUNGAN OUTLET (SUPER PRAKTIS UNTUK LAPANGAN)
        ========================================================================= */
     function openVisitModal(outletId) {
       const outlet = appState.outlets.find(o => o.id === outletId);
@@ -2425,6 +1705,7 @@
       const existing = appState.session.visits?.[outletId];
       const visitedBefore = Boolean(existing && existing.visited);
 
+      // Siapkan salinan draft agar batal/close tidak merusak data tersimpan
       const prevStock = {};
       const returns = {};
       const newDelivery = {};
@@ -2448,8 +1729,8 @@
         cashPaid: visitedBefore ? Math.max(0, Number(existing.cashPaid || 0)) : 0,
         transferPaid: visitedBefore ? Math.max(0, Number(existing.transferPaid || 0)) : 0,
         note: visitedBefore ? (existing.note || '') : '',
-        photoTag: 'Nota/Bayar',
-        photoCaption: ''
+        tendered: existing?.tendered || 0,
+        owe: Boolean(existing?.owe)
       };
 
       renderVisitModal();
@@ -2467,70 +1748,12 @@
         const sold = Math.max(0, prev - ret);
         totalSold += sold;
         totalRet += ret;
-        totalDue += sold * item.price;
+        totalDue += sold * priceOf(d.outletId, item);
         totalNew += Math.max(0, Number(d.newDelivery[item.id] || 0));
       });
       const totalPaid = (Number(d.cashPaid) || 0) + (Number(d.transferPaid) || 0);
       const diff = totalPaid - totalDue;
       return { totalDue, totalSold, totalRet, totalNew, totalPaid, diff };
-    }
-
-    function buildVisitPhotoSectionHtml() {
-      if (!activeVisitModal) return '';
-      const d = activeVisitModal;
-      const outlet = appState.outlets.find(o => o.id === d.outletId);
-      const photos = resolvePhotosByIds(appState.session.outletPhotos?.[d.outletId] || []);
-
-      return `
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-zinc-800 text-zinc-200 text-xs flex items-center justify-center">3</span>
-            <span>Bukti Foto Kunjungan</span>
-          </h4>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-200 tabular-nums">${photos.length} foto</span>
-        </div>
-
-        <!-- Pemilih Tag Kategori Cepat -->
-        <div class="flex flex-wrap gap-1.5">
-          ${OUTLET_PHOTO_TAGS.map(t => `
-            <button type="button" onclick="activeVisitModal.photoTag='${t}'; refreshVisitPhotoSection()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${d.photoTag === t ? 'bg-zinc-100 text-zinc-950 border-zinc-100' : 'bg-[#09090b] text-zinc-400 border-zinc-800 hover:text-zinc-200'}">
-              ${escHtml(t)}
-            </button>
-          `).join('')}
-        </div>
-
-        <!-- Input Keterangan Foto Singkat -->
-        <input
-          type="text"
-          value="${escHtml(d.photoCaption)}"
-          oninput="activeVisitModal.photoCaption = this.value"
-          placeholder="Keterangan foto (opsional, misal: Retur basreng 2 pcs / Bukti TF)..."
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-zinc-500 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none"
-        />
-
-        <!-- 2 Tombol Besar Ramah Jempol: Kamera & Galeri -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="triggerPhotoPicker({ source: 'camera', scope: 'outlet', targetId: '${d.outletId}', tag: activeVisitModal.photoTag, caption: activeVisitModal.photoCaption })" class="py-3 px-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-bold transition-all active:scale-95 flex items-center justify-center gap-2">
-            <i data-lucide="camera" class="w-4 h-4"></i>
-            <span>Ambil Foto</span>
-          </button>
-          <button type="button" onclick="triggerPhotoPicker({ source: 'gallery', scope: 'outlet', targetId: '${d.outletId}', tag: activeVisitModal.photoTag, caption: activeVisitModal.photoCaption })" class="py-3 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-xs sm:text-sm font-bold transition-all active:scale-95 flex items-center justify-center gap-2">
-            <i data-lucide="image-plus" class="w-4 h-4"></i>
-            <span>Pilih Galeri</span>
-          </button>
-        </div>
-
-        <!-- Grid Thumbnail Foto Outlet Ini -->
-        ${renderPhotoThumbGrid(photos, outlet?.name || 'Outlet', true)}
-      `;
-    }
-
-    function refreshVisitPhotoSection() {
-      const el = document.getElementById('vm-photo-section');
-      if (el) {
-        el.innerHTML = buildVisitPhotoSectionHtml();
-        if (window.lucide) lucide.createIcons();
-      }
     }
 
     function renderVisitModal() {
@@ -2552,7 +1775,9 @@
               <div class="min-w-0">
                 <h3 class="text-base sm:text-lg font-bold text-white truncate">${escHtml(outlet.name)}</h3>
                 <p class="text-xs text-zinc-400 truncate">${escHtml(outlet.address || 'Input Kunjungan Outlet')}</p>
+                <p class="text-[11px] text-zinc-500">Pengantar: ${escHtml(outlet.courier || appState.courier || 'belum diisi')}</p>
               </div>
+              <div class="flex gap-1.5 ml-auto">${mapsBtn(outlet)}${d.visitedBefore ? `<button type="button" class="kt-btn" onclick="printNota('${outlet.id}')">Nota PDF</button>` : ''}</div>
               <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-300 shrink-0">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
@@ -2573,8 +1798,10 @@
                       ${d.editPrevStock ? 'Selesai Ubah Titipan' : 'Ubah Titipan Lalu'}
                     </button>
                     <button type="button" onclick="fillVisitStandardDelivery()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition-all active:scale-95">
-                      Isi Kirim Sesuai Standar
+                      Kirim Seperti Biasa
                     </button>
+                    <button type="button" onclick="saveAsUsual()" class="kt-btn">Jadikan Jatah Biasa</button>
+                    <button type="button" onclick="activeVisitModal.showAll=!activeVisitModal.showAll; renderVisitModal()" class="kt-btn">${d.showAll ? 'Jajan Outlet Ini' : 'Semua Jajan'}</button>
                   </div>
                 </div>
 
@@ -2584,28 +1811,31 @@
                   </div>
                 ` : `
                   <div class="space-y-2.5">
-                    ${appState.items.map(item => {
+                    ${appState.items.filter(i => d.showAll || d.prevStock[i.id] || d.newDelivery[i.id] || outlet.defaultDelivery?.[i.id] || !Object.values(outlet.defaultDelivery || {}).some(Boolean)).map(item => {
                       const prev = d.prevStock[item.id] || 0;
                       const ret = d.returns[item.id] || 0;
                       const sold = Math.max(0, prev - ret);
-                      const sub = sold * item.price;
+                      const sub = sold * priceOf(outlet, item);
                       const sent = d.newDelivery[item.id] || 0;
                       const availMotor = getAvailableMotorStock(item.id, d.outletId);
                       const motorAfter = availMotor - sent;
 
                       return `
                         <div class="rounded-2xl bg-[#09090b] border border-zinc-800/90 p-3.5 space-y-3">
+                          <!-- Baris 1: Nama Jajan & Subtotal Terjual -->
                           <div class="flex items-center justify-between gap-2">
                             <div>
                               <span class="text-sm font-bold text-white">${escHtml(item.name)}</span>
-                              <span class="text-xs text-zinc-400 ml-1.5 tabular-nums">${formatRp(item.price)}</span>
+                              <span class="text-xs text-zinc-400 ml-1.5 tabular-nums">${formatRp(priceOf(outlet, item))}</span>
                             </div>
                             <div class="text-right">
                               <span id="vm-sub-${item.id}" class="text-sm font-bold text-emerald-400 tabular-nums">${formatRp(sub)}</span>
                             </div>
                           </div>
 
+                          <!-- Baris 2: Titipan Lalu | Retur | Terjual -->
                           <div class="grid grid-cols-3 gap-2 items-center">
+                            <!-- Titipan Lalu -->
                             <div class="bg-[#111114] border border-zinc-800/80 rounded-xl p-2 text-center">
                               <div class="text-[10px] text-zinc-400 mb-1">Titipan Lalu</div>
                               ${d.editPrevStock ? `
@@ -2622,6 +1852,7 @@
                               `}
                             </div>
 
+                            <!-- Input Retur -->
                             <div class="bg-[#111114] border border-zinc-800/80 rounded-xl p-2">
                               <div class="text-[10px] text-zinc-400 text-center mb-1">Retur (Maks ${prev})</div>
                               <div class="flex items-center justify-between gap-1">
@@ -2640,12 +1871,14 @@
                               </div>
                             </div>
 
+                            <!-- Terjual Otomatis -->
                             <div class="bg-[#111114] border border-zinc-800/80 rounded-xl p-2 text-center">
                               <div class="text-[10px] text-zinc-400 mb-1">Terjual</div>
                               <div id="vm-sold-${item.id}" class="text-sm font-extrabold text-white tabular-nums py-1">${sold} pcs</div>
                             </div>
                           </div>
 
+                          <!-- Baris 3: Kirim Baru + Indikator Sisa Stok di Motor -->
                           <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/70">
                             <div class="flex items-center gap-2">
                               <span class="text-xs font-medium text-zinc-300">Kirim Baru:</span>
@@ -2681,6 +1914,7 @@
                   <span>Pembayaran & Cek Selisih</span>
                 </h4>
 
+                <!-- Total Wajib Bayar Mencolok -->
                 <div class="rounded-2xl bg-[#09090b] border border-zinc-700/80 p-4 flex items-center justify-between">
                   <div>
                     <div class="text-xs text-zinc-400 font-medium">Total Wajib Bayar</div>
@@ -2691,6 +1925,7 @@
                   <div id="vm-total-due" class="text-2xl font-extrabold text-white tabular-nums">${formatRp(totals.totalDue)}</div>
                 </div>
 
+                <!-- Tombol Cepat Bayar Pas -->
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" onclick="quickPayExact('tunai')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-1.5">
                     <i data-lucide="banknote" class="w-4 h-4"></i>
@@ -2702,6 +1937,7 @@
                   </button>
                 </div>
 
+                <!-- Pilihan Metode Bayar -->
                 <div class="grid grid-cols-3 gap-1.5 bg-[#09090b] p-1 rounded-xl border border-zinc-800">
                   ${['tunai', 'transfer', 'campuran'].map(m => `
                     <button type="button" onclick="setVisitPaymentMethod('${m}')" class="py-2 rounded-lg text-xs font-semibold capitalize transition-all ${d.paymentMethod === m ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400 hover:text-white'}">
@@ -2710,6 +1946,19 @@
                   `).join('')}
                 </div>
 
+                ${d.paymentMethod !== 'transfer' ? `
+                <div class="rounded-2xl bg-[#09090b] border border-zinc-700 p-3 space-y-2">
+                  <label class="block text-xs text-zinc-300">Hitung kembalian: uang yang dikasih outlet</label>
+                  <input id="vm-tendered" type="number" inputmode="numeric" min="0" placeholder="0" value="${d.tendered || ''}" oninput="setTendered(this.value)" class="w-full px-3 py-3 rounded-xl bg-[#111114] border border-zinc-700 text-base font-bold text-white" />
+                  <div class="flex flex-wrap gap-1.5">
+                    ${[2000,5000,10000,20000,50000,100000].map(v => `<button type="button" class="kt-btn" onclick="setTendered((activeVisitModal.tendered||0)+${v}, true)">+${v/1000}rb</button>`).join('')}
+                    <button type="button" class="kt-btn" onclick="setTendered(0, true)">Hapus</button>
+                  </div>
+                  <div id="vm-change">${changeHtml()}</div>
+                  <label class="flex items-center gap-2 text-xs text-zinc-400"><input type="checkbox" ${d.owe ? 'checked' : ''} onchange="activeVisitModal.owe=this.checked; if(activeVisitModal.tendered) setTendered(activeVisitModal.tendered)"> Kembalian belum saya kasih</label>
+                </div>` : ''}
+
+                <!-- Input Nominal Tunai & Transfer -->
                 <div class="grid grid-cols-1 ${d.paymentMethod === 'campuran' ? 'sm:grid-cols-2' : ''} gap-3">
                   ${d.paymentMethod !== 'transfer' ? `
                     <div>
@@ -2750,25 +1999,22 @@
                   ` : ''}
                 </div>
 
+                <!-- Indikator Selisih Outlet Live -->
                 <div id="vm-diff-banner">
                   ${buildVisitDiffBannerHtml(totals)}
                 </div>
 
+                <!-- Catatan Kunjungan -->
                 <div>
                   <label class="block text-xs text-zinc-400 mb-1">Catatan Kunjungan (Opsional)</label>
                   <input
                     type="text"
                     value="${escHtml(d.note)}"
                     oninput="activeVisitModal.note = this.value"
-                    placeholder="Contoh: Kurang 10rb kasbon / Outlet tutup / Titip warung sebelah"
+                    placeholder="Contoh: Kurang 5rb kasbon / Outlet tutup / Titip warung sebelah"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-zinc-500 text-sm text-white placeholder-zinc-500 focus:outline-none"
                   />
                 </div>
-              </div>
-
-              <!-- BAGIAN 3 (BARU): BUKTI FOTO KUNJUNGAN -->
-              <div id="vm-photo-section" class="space-y-3 pt-2 border-t border-zinc-800">
-                ${buildVisitPhotoSectionHtml()}
               </div>
             </div>
 
@@ -2837,7 +2083,7 @@
           const prev = d.prevStock[item.id] || 0;
           const ret = Math.min(prev, d.returns[item.id] || 0);
           const sold = Math.max(0, prev - ret);
-          const sub = sold * item.price;
+          const sub = sold * priceOf(d.outletId, item);
           const sent = d.newDelivery[item.id] || 0;
           const availMotor = getAvailableMotorStock(item.id, d.outletId);
           const motorAfter = availMotor - sent;
@@ -2856,6 +2102,7 @@
         }
       }
 
+      if (d.tendered) applyTendered();
       const totals = computeDraftVisitTotals();
       const dueEl = document.getElementById('vm-total-due');
       if (dueEl) dueEl.textContent = formatRp(totals.totalDue);
@@ -2943,6 +2190,7 @@
       const d = activeVisitModal;
       const prevTotal = (d.cashPaid || 0) + (d.transferPaid || 0);
       d.paymentMethod = method;
+      d.tendered = 0;
       if (method === 'tunai') {
         d.cashPaid = prevTotal;
         d.transferPaid = 0;
@@ -2956,6 +2204,7 @@
     function quickPayExact(method) {
       const totals = computeDraftVisitTotals();
       activeVisitModal.paymentMethod = method;
+      activeVisitModal.tendered = 0;
       if (method === 'tunai') {
         activeVisitModal.cashPaid = totals.totalDue;
         activeVisitModal.transferPaid = 0;
@@ -2967,6 +2216,7 @@
     }
 
     function updateVisitPayment(field, rawVal) {
+      if (field === 'cashPaid') { activeVisitModal.tendered = 0; const t = document.getElementById('vm-tendered'); if (t) t.value = ''; document.getElementById('vm-change').innerHTML = ''; }
       activeVisitModal[field] = rawVal === '' ? 0 : safeInt(rawVal, 0);
       refreshVisitModalMetrics();
     }
@@ -2977,8 +2227,10 @@
       const outlet = appState.outlets.find(o => o.id === d.outletId);
       if (!outlet) return;
 
+      // Simpan perubahan Titipan Lalu jika user mengubahnya untuk penyesuaian hari pertama
       outlet.prevStock = { ...d.prevStock };
 
+      // Pastikan pembayaran sesuai metode
       const cashPaid = d.paymentMethod === 'transfer' ? 0 : Math.max(0, Number(d.cashPaid || 0));
       const transferPaid = d.paymentMethod === 'tunai' ? 0 : Math.max(0, Number(d.transferPaid || 0));
 
@@ -2990,7 +2242,9 @@
         paymentMethod: d.paymentMethod,
         cashPaid,
         transferPaid,
-        note: (d.note || '').trim()
+        note: (d.note || '').trim(),
+        tendered: d.paymentMethod === 'transfer' ? 0 : d.tendered,
+        owe: d.owe
       };
 
       saveState();
@@ -3003,7 +2257,7 @@
       const outlet = appState.outlets.find(o => o.id === outletId);
       openConfirmDialog({
         title: 'Reset Status Kunjungan?',
-        message: `Data kunjungan hari ini untuk "${outlet?.name || ''}" akan dikembalikan menjadi Belum Dikunjungi (foto bukti tetap aman kecuali dihapus manual).`,
+        message: `Data kunjungan hari ini untuk "${outlet?.name || ''}" akan dikembalikan menjadi Belum Dikunjungi.`,
         confirmText: 'Ya, Reset',
         danger: true,
         onConfirm: () => {
@@ -3017,11 +2271,12 @@
     }
 
     /* =========================================================================
-       13. TAB 4: MASTER & RIWAYAT (+ GALERI FOTO RIWAYAT & STORAGE INFO)
+       10. TAB 4: MASTER & RIWAYAT (JAJAN, OUTLET, RIWAYAT & BACKUP)
        ========================================================================= */
     function renderMasterTab(audit) {
       return `
         <div class="space-y-5">
+          <!-- Sub-tab Navigation -->
           <div class="grid grid-cols-3 gap-1.5 bg-[#111114] p-1.5 rounded-2xl border border-zinc-800">
             <button onclick="switchMasterSub('items')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${activeMasterSub === 'items' ? 'bg-zinc-100 text-zinc-950' : 'text-zinc-400 hover:text-white'}">
               Master Jajan (${appState.items.length})
@@ -3041,13 +2296,14 @@
       `;
     }
 
+    /** Sub-tab 4A: Master Jajan */
     function renderMasterItemsSub() {
       return `
         <div class="space-y-4">
           <div class="flex items-center justify-between gap-3">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-white">Daftar Jenis Jajan</h2>
-              <p class="text-xs text-zinc-400">Atur nama jajan dan harga setor per bungkus/pcs.</p>
+              <p class="text-xs text-zinc-400">Atur nama jajan dan harga setor per biji (pcs).</p>
             </div>
             <button onclick="openItemFormModal()" class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5 shrink-0">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -3102,11 +2358,11 @@
             <div class="space-y-3">
               <div>
                 <label class="block text-xs text-zinc-400 mb-1">Nama Jajan</label>
-                <input id="item-name-inp" type="text" required value="${escHtml(existing?.name || '')}" placeholder="Contoh: Keripik Singkong" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm text-white focus:outline-none" />
+                <input id="item-name-inp" type="text" required value="${escHtml(existing?.name || '')}" placeholder="Contoh: Risoles Mayo" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-zinc-400 mb-1">Harga Satuan (Rp)</label>
-                <input id="item-price-inp" type="number" inputmode="numeric" required min="100" value="${existing?.price || ''}" placeholder="Contoh: 5000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm font-bold text-white tabular-nums focus:outline-none" />
+                <input id="item-price-inp" type="number" inputmode="numeric" required min="100" value="${existing?.price || ''}" placeholder="Contoh: 3000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm font-bold text-white tabular-nums focus:outline-none" />
               </div>
             </div>
 
@@ -3169,6 +2425,7 @@
       });
     }
 
+    /** Sub-tab 4B: Master Outlet */
     function renderMasterOutletsSub() {
       return `
         <div class="space-y-4">
@@ -3240,12 +2497,12 @@
               <div class="space-y-3">
                 <div>
                   <label class="block text-xs text-zinc-400 mb-1">Nama Outlet / Warung</label>
-                  <input id="out-name-inp" type="text" required value="${escHtml(existing?.name || '')}" placeholder="Contoh: Warung Bu Siti" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm text-white focus:outline-none" />
+                  <input id="out-name-inp" type="text" required value="${escHtml(existing?.name || '')}" placeholder="Contoh: Warkop Mas Budi" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm text-white focus:outline-none" />
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Alamat / Area</label>
-                    <input id="out-addr-inp" type="text" value="${escHtml(existing?.address || '')}" placeholder="Jl. Merdeka No. 12" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-zinc-500 text-sm text-white focus:outline-none" />
+                    <label class="block text-xs text-zinc-400 mb-1">Alamat / Patokan</label>
+                    <input id="out-addr-inp" type="text" value="${escHtml(existing?.address || '')}" placeholder="Jl. Merdeka No. 14" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-zinc-500 text-sm text-white focus:outline-none" />
                   </div>
                   <div>
                     <label class="block text-xs text-zinc-400 mb-1">Catatan Outlet</label>
@@ -3254,11 +2511,23 @@
                 </div>
               </div>
 
+              <div class="space-y-2">
+                <label class="block text-xs text-zinc-400">Lokasi: tempel koordinat atau link Google Maps</label>
+                <input id="out-loc-inp" type="text" value="${escHtml(existing?.loc || '')}" placeholder="-7.81600, 112.01100" class="kt-inp" />
+                <button type="button" class="kt-btn" onclick="fillMyLocation()">Pakai lokasiku sekarang</button>
+                <label class="block text-xs text-zinc-400">Pengantar outlet ini (kosongkan jika sama dengan biasanya)</label>
+                <input id="out-courier-inp" type="text" value="${escHtml(existing?.courier || '')}" class="kt-inp" />
+                <label class="block text-xs text-zinc-400">Pengantar biasanya (semua outlet)</label>
+                <input id="main-courier-inp" type="text" value="${escHtml(appState.courier || '')}" class="kt-inp" />
+              </div>
+
               ${appState.items.length > 0 ? `
                 <div class="pt-3 border-t border-zinc-800 space-y-2.5">
-                  <div>
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider">Jatah Kirim Standar & Titipan Awal</h4>
-                    <p class="text-[11px] text-zinc-400">Jatah standar dipakai untuk isi cepat; Titipan Lalu adalah stok yang sudah ada di outlet sebelum kunjungan hari ini.</p>
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h4 class="text-xs font-bold text-white uppercase tracking-wider">Jatah Kirim Standar & Titipan Awal</h4>
+                      <p class="text-[11px] text-zinc-400">Jatah standar dipakai untuk isi cepat; Titipan Lalu adalah stok yang sudah ada di outlet sebelum kunjungan hari ini.</p>
+                    </div>
                   </div>
                   <div class="grid grid-cols-12 gap-2 text-[11px] font-semibold text-zinc-400 px-2">
                     <div class="col-span-6">Nama Jajan</div>
@@ -3270,7 +2539,7 @@
                       <div class="grid grid-cols-12 gap-2 items-center bg-[#09090b] border border-zinc-800/90 rounded-xl p-2">
                         <div class="col-span-6 min-w-0">
                           <div class="text-xs font-semibold text-white truncate">${escHtml(it.name)}</div>
-                          <div class="text-[10px] text-zinc-500">${formatRp(it.price)}</div>
+                          <input type="number" inputmode="numeric" min="0" data-price-id="${it.id}" value="${existing?.prices?.[it.id] ?? ''}" placeholder="Harga ${it.price}" aria-label="Harga khusus outlet" class="w-full mt-1 px-2 py-1 rounded-lg bg-[#111114] border border-zinc-800 text-[11px] text-white" />
                         </div>
                         <div class="col-span-3">
                           <input type="number" inputmode="numeric" min="0" data-std-id="${it.id}" value="${existing?.defaultDelivery?.[it.id] ?? 0}" class="w-full py-1.5 text-center rounded-lg bg-[#111114] border border-zinc-700 text-xs font-bold text-white tabular-nums focus:border-white focus:outline-none" />
@@ -3311,14 +2580,21 @@
         prevStock[inp.dataset.prevId] = safeInt(inp.value, 0);
       });
 
+      const prices = {};
+      document.querySelectorAll('[data-price-id]').forEach(inp => {
+        if (inp.value !== '') prices[inp.dataset.priceId] = safeInt(inp.value, 0);
+      });
+      const extra = { prices, loc: document.getElementById('out-loc-inp').value.trim(), courier: document.getElementById('out-courier-inp').value.trim() };
+      appState.courier = document.getElementById('main-courier-inp').value.trim();
+
       if (outletId) {
         const idx = appState.outlets.findIndex(o => o.id === outletId);
         if (idx >= 0) {
-          appState.outlets[idx] = { ...appState.outlets[idx], name, address, notes, defaultDelivery, prevStock };
+          appState.outlets[idx] = { ...appState.outlets[idx], name, address, notes, defaultDelivery, prevStock, ...extra };
         }
         showToast('Data outlet diperbarui.', 'success');
       } else {
-        appState.outlets.push({ id: uid('out'), name, address, notes, defaultDelivery, prevStock });
+        appState.outlets.push({ id: uid('out'), name, address, notes, defaultDelivery, prevStock, ...extra });
         showToast('Outlet baru ditambahkan.', 'success');
       }
 
@@ -3338,7 +2614,6 @@
         onConfirm: () => {
           appState.outlets = appState.outlets.filter(o => o.id !== outletId);
           delete appState.session.visits[outletId];
-          delete appState.session.outletPhotos[outletId];
           saveState();
           renderAll();
           showToast(`Outlet "${outlet.name}" dihapus.`, 'info');
@@ -3346,48 +2621,17 @@
       });
     }
 
-    /** Sub-tab 4C: Riwayat, Penyimpanan Foto & Backup */
+    /** Sub-tab 4C: Riwayat & Backup */
     function renderHistoryBackupSub() {
       const history = appState.history || [];
-      const stats = getPhotoStorageStats();
-
       return `
         <div class="space-y-5">
-          <!-- Info Penyimpanan Foto IndexedDB -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
-                <i data-lucide="hard-drive" class="w-5 h-5 text-emerald-400"></i>
-              </div>
-              <div>
-                <h3 class="text-sm font-bold text-white">Penyimpanan Foto Bukti (IndexedDB)</h3>
-                <p class="text-xs text-zinc-400 mt-0.5 tabular-nums">
-                  <strong class="text-zinc-200">${stats.count} foto</strong> tersimpan • Estimasi ruang <strong class="text-emerald-400">${formatBytes(stats.totalBytes)}</strong> (auto-kompres 1080px JPEG)
-                </p>
-              </div>
-            </div>
-            ${stats.count > 0 ? `
-              <button onclick="confirmClearAllPhotosOnly()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-rose-500/15 border border-zinc-800 hover:border-rose-500/30 text-xs font-semibold text-zinc-300 hover:text-rose-400 transition-all shrink-0">
-                Bersihkan Semua Foto
-              </button>
-            ` : ''}
-          </div>
-
           <!-- Panel Backup, Restore, Export CSV & Reset -->
           <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
             <div>
               <h3 class="text-sm font-bold text-white">Manajemen Data & Backup</h3>
-              <p class="text-xs text-zinc-400 mt-0.5">Data teks disimpan di localStorage, foto disimpan terpisah di IndexedDB agar stabil menampung banyak foto di HP.</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Semua data otomatis tersimpan di HP/browser ini. Backup rutin agar data aman jika ganti HP.</p>
             </div>
-
-            <!-- Opsi Sertakan Foto saat Backup JSON -->
-            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#09090b] border border-zinc-800 cursor-pointer select-none">
-              <input id="backup-include-photos" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-500" />
-              <div class="text-xs">
-                <span class="font-semibold text-zinc-200">Sertakan Foto Bukti dalam Backup JSON</span>
-                <span class="block text-[11px] text-zinc-400">Hilangkan centang jika ingin file backup super ringan tanpa gambar (${formatBytes(stats.totalBytes)}).</span>
-              </div>
-            </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button onclick="exportBackupJSON()" class="py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-2 transition-all active:scale-95">
@@ -3405,7 +2649,7 @@
             </div>
 
             <div class="pt-3 border-t border-zinc-800/90 flex flex-col sm:flex-row gap-2.5">
-              <button onclick="openResetEmptyModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 flex items-center justify-center gap-2 transition-all active:scale-95">
+              <button onclick="confirmResetEmpty()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-400 flex items-center justify-center gap-2 transition-all active:scale-95">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                 <span>Hapus Data Contoh / Mulai Kosong</span>
               </button>
@@ -3420,33 +2664,27 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-white">Arsip Riwayat Harian (${history.length})</h3>
-              <span class="text-[11px] text-zinc-500">Termasuk arsip galeri foto bukti</span>
+              <span class="text-[11px] text-zinc-500">Tersimpan otomatis saat klik "Sesi Hari Baru"</span>
             </div>
 
             ${history.length === 0 ? `
               <div class="glass-card rounded-2xl p-8 text-center space-y-2">
                 <i data-lucide="history" class="w-7 h-7 text-zinc-600 mx-auto"></i>
                 <div class="text-sm font-semibold text-zinc-300">Belum Ada Riwayat Arsip</div>
-                <p class="text-xs text-zinc-500 max-w-md mx-auto">Saat selesai kerja harian dan Anda menekan "Sesi Hari Baru", rekap angka beserta seluruh foto bukti hari tersebut otomatis tersimpan di sini.</p>
+                <p class="text-xs text-zinc-500 max-w-md mx-auto">Saat selesai kerja harian dan Anda menekan tombol "Sesi Hari Baru", rekap hari tersebut akan otomatis tersimpan di sini.</p>
               </div>
             ` : `
               <div class="space-y-2.5">
                 ${history.map(h => {
                   const hasMinus = h.audit?.hasAnyMinus;
-                  const hPhotoCount = countHistoryPhotos(h);
                   return `
                     <div onclick="openHistoryDetailModal('${h.id}')" class="glass-card rounded-2xl p-4 cursor-pointer hover:border-zinc-600 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2">
                           <span class="text-sm font-bold text-white">${escHtml(formatTanggalID(h.date))}</span>
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${hasMinus ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
                             ${hasMinus ? 'Ada Selisih' : 'Aman'}
                           </span>
-                          ${hPhotoCount > 0 ? `
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center gap-1">
-                              <i data-lucide="camera" class="w-3 h-3 text-emerald-400"></i> ${hPhotoCount} foto
-                            </span>
-                          ` : ''}
                         </div>
                         <div class="text-xs text-zinc-400 mt-1 tabular-nums">
                           Outlet ${h.audit.visitedCount}/${h.audit.outletsCount} • Omzet ${formatRp(h.audit.totalDueAll)} • Setor ${formatRp(h.audit.totalSetorPusat)}
@@ -3470,34 +2708,10 @@
       `;
     }
 
-    function countHistoryPhotos(h) {
-      if (!h || !h.photos) return 0;
-      let total = resolvePhotosByIds(h.photos.muatan || []).length + resolvePhotosByIds(h.photos.audit || []).length;
-      if (h.photos.outlets) {
-        Object.values(h.photos.outlets).forEach(o => {
-          total += resolvePhotosByIds(o.ids || []).length;
-        });
-      }
-      return total;
-    }
-
     function openHistoryDetailModal(histId) {
       const entry = appState.history.find(h => h.id === histId);
       if (!entry) return;
       const a = entry.audit;
-
-      const muatanPhotos = resolvePhotosByIds(entry.photos?.muatan || []);
-      const auditPhotos = resolvePhotosByIds(entry.photos?.audit || []);
-      const outletPhotoGroups = [];
-      if (entry.photos?.outlets) {
-        Object.entries(entry.photos.outlets).forEach(([oid, obj]) => {
-          const list = resolvePhotosByIds(obj.ids || []);
-          if (list.length > 0) {
-            outletPhotoGroups.push({ name: obj.name || 'Outlet', photos: list });
-          }
-        });
-      }
-      const totalPhotos = muatanPhotos.length + auditPhotos.length + outletPhotoGroups.reduce((s, g) => s + g.photos.length, 0);
 
       const modalRoot = document.getElementById('modal-root');
       modalRoot.classList.remove('hidden');
@@ -3505,18 +2719,18 @@
 
       modalRoot.innerHTML = `
         <div class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-[#111114] border-t sm:border border-zinc-800 w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-fade-up">
+          <div class="bg-[#111114] border-t sm:border border-zinc-800 w-full sm:max-w-xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-fade-up">
             <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between shrink-0">
               <div>
                 <h3 class="text-base font-bold text-white">Arsip ${escHtml(formatTanggalID(entry.date))}</h3>
-                <p class="text-xs text-zinc-400">Status: ${escHtml(a.overallLabel)} • ${totalPhotos} foto bukti</p>
+                <p class="text-xs text-zinc-400">Status: ${escHtml(a.overallLabel)}</p>
               </div>
               <button onclick="closeModal()" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+            <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
               <div class="grid grid-cols-2 gap-2.5 tabular-nums">
                 <div class="p-3 rounded-xl bg-[#09090b] border border-zinc-800">
                   <div class="text-zinc-400">Omzet Terjual</div>
@@ -3530,9 +2744,8 @@
                 </div>
               </div>
 
-              <!-- Rincian Outlet -->
               <div class="space-y-2">
-                <div class="font-bold text-zinc-200 text-sm">Rincian Kunjungan Outlet (${a.visitedCount}/${a.outletsCount})</div>
+                <div class="font-bold text-zinc-200">Rincian Kunjungan Outlet (${a.visitedCount}/${a.outletsCount})</div>
                 ${a.outletMetrics.map(m => `
                   <div class="p-3 rounded-xl bg-[#09090b] border border-zinc-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -3553,41 +2766,6 @@
                   </div>
                 `).join('')}
               </div>
-
-              <!-- Galeri Foto Bukti Hari Itu -->
-              <div class="space-y-3 pt-3 border-t border-zinc-800">
-                <div class="font-bold text-zinc-200 text-sm flex items-center gap-2">
-                  <i data-lucide="images" class="w-4 h-4 text-emerald-400"></i>
-                  <span>Galeri Foto Bukti (${totalPhotos})</span>
-                </div>
-
-                ${totalPhotos === 0 ? `
-                  <div class="p-4 rounded-xl bg-[#09090b] border border-zinc-800 text-zinc-500 text-center">
-                    Tidak ada foto bukti tersimpan pada tanggal ini.
-                  </div>
-                ` : `
-                  ${muatanPhotos.length > 0 ? `
-                    <div class="space-y-2">
-                      <div class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Muatan Pusat (${muatanPhotos.length})</div>
-                      ${renderPhotoThumbGrid(muatanPhotos, `Muatan Pusat (${entry.date})`, true)}
-                    </div>
-                  ` : ''}
-
-                  ${outletPhotoGroups.map(g => `
-                    <div class="space-y-2">
-                      <div class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">${escHtml(g.name)} (${g.photos.length})</div>
-                      ${renderPhotoThumbGrid(g.photos, `${g.name} (${entry.date})`, true)}
-                    </div>
-                  `).join('')}
-
-                  ${auditPhotos.length > 0 ? `
-                    <div class="space-y-2">
-                      <div class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Setoran / Uang Fisik (${auditPhotos.length})</div>
-                      ${renderPhotoThumbGrid(auditPhotos, `Setoran (${entry.date})`, true)}
-                    </div>
-                  ` : ''}
-                `}
-              </div>
             </div>
 
             <div class="px-5 py-4 border-t border-zinc-800 flex items-center gap-2 shrink-0 pb-safe">
@@ -3605,29 +2783,12 @@
     function deleteHistoryItem(histId) {
       openConfirmDialog({
         title: 'Hapus Arsip Riwayat?',
-        message: 'Arsip laporan beserta foto bukti khusus tanggal ini akan dihapus permanen dari penyimpanan.',
+        message: 'Arsip laporan tanggal ini akan dihapus permanen.',
         confirmText: 'Hapus',
         danger: true,
-        onConfirm: async () => {
-          const target = appState.history.find(h => h.id === histId);
+        onConfirm: () => {
           appState.history = appState.history.filter(h => h.id !== histId);
           saveState();
-
-          // Bersihkan foto dari IndexedDB yang hanya dipakai arsip ini
-          if (target && target.photos) {
-            const stillReferenced = getAllReferencedPhotoIds();
-            const candidateIds = [
-              ...(target.photos.muatan || []),
-              ...(target.photos.audit || []),
-              ...Object.values(target.photos.outlets || {}).flatMap(o => o.ids || [])
-            ];
-            for (const pid of candidateIds) {
-              if (!stillReferenced.has(pid)) {
-                await dbDeletePhoto(pid);
-              }
-            }
-          }
-
           renderAll();
           showToast('Arsip riwayat dihapus.', 'info');
         }
@@ -3635,12 +2796,11 @@
     }
 
     /* =========================================================================
-       14. SESI HARI BARU (ROTASI STOK TITIPAN & ARSIP FOTO OTOMATIS)
+       11. SESI HARI BARU (ROTASI STOK TITIPAN & ARSIP OTOMATIS)
        ========================================================================= */
     function openNewDayModal() {
       const nextDate = addDaysISO(appState.session.date || getTodayISO(), 1);
       const audit = computeFullAudit(appState);
-      const photoSummary = getSessionPhotoSummary(appState.session);
 
       const modalRoot = document.getElementById('modal-root');
       modalRoot.classList.remove('hidden');
@@ -3662,17 +2822,17 @@
             <div class="p-3.5 rounded-2xl bg-[#09090b] border border-zinc-800 space-y-2 text-xs text-zinc-300 leading-relaxed">
               <p>Saat memulai hari baru:</p>
               <ul class="list-disc pl-4 space-y-1 text-zinc-400">
-                <li>Rekap tanggal <strong class="text-white">${escHtml(formatTanggalID(appState.session.date))}</strong> dan <strong class="text-emerald-400">${photoSummary.totalCount} foto bukti</strong> hari ini diarsipkan ke menu <strong>Riwayat</strong>.</li>
+                <li>Data tanggal <strong class="text-white">${escHtml(formatTanggalID(appState.session.date))}</strong> akan diarsipkan ke menu <strong>Riwayat</strong>.</li>
                 <li><strong class="text-emerald-400">Kirim Baru</strong> hari ini pada ${audit.visitedCount} outlet selesai otomatis menjadi <strong class="text-white">Titipan Lalu</strong> untuk kunjungan besok.</li>
-                <li>Outlet yang belum dikunjungi (${audit.pendingCount} outlet) tetap mempertahankan Titipan Lalu-nya.</li>
-                <li>Muatan pusat, retur, pembayaran, dan daftar foto hari baru dimulai bersih dari 0.</li>
+                <li>Outlet yang belum dikunjungi hari ini (${audit.pendingCount} outlet) tetap mempertahankan stok Titipan Lalu-nya.</li>
+                <li>Muatan pusat, pembayaran, dan cek dompet akan direset ke 0.</li>
               </ul>
             </div>
 
             ${audit.hasAnyMinus ? `
               <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-start gap-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-400"></i>
-                <span>Perhatian: Hari ini masih terdeteksi selisih/minus (${escHtml(audit.overallSub)}). Pastikan Anda sudah menyalin laporan WA sebelum pindah hari.</span>
+                <span>Perhatian: Hari ini masih terdeteksi selisih/minus (${escHtml(audit.overallSub)}). Pastikan Anda sudah mencatat atau menyalin laporan WA sebelum pindah hari.</span>
               </div>
             ` : ''}
 
@@ -3695,37 +2855,21 @@
       e.preventDefault();
       const nextDate = document.getElementById('new-day-date-inp').value || addDaysISO(appState.session.date, 1);
       const currentAudit = computeFullAudit(appState);
-      ensureSessionPhotoContainers(appState.session);
 
-      // Siapkan arsip referensi foto per kategori & per outlet
-      const archivedOutletPhotos = {};
-      Object.entries(appState.session.outletPhotos || {}).forEach(([oid, ids]) => {
-        if (ids && ids.length > 0) {
-          const out = appState.outlets.find(o => o.id === oid);
-          archivedOutletPhotos[oid] = {
-            name: out ? out.name : 'Outlet',
-            ids: [...ids]
-          };
-        }
-      });
-
+      // 1. Arsipkan sesi saat ini ke Riwayat
       appState.history.unshift({
         id: uid('hist'),
         date: appState.session.date,
         archivedAt: new Date().toISOString(),
-        audit: currentAudit,
-        photos: {
-          muatan: [...appState.session.muatanPhotoIds],
-          audit: [...appState.session.auditPhotoIds],
-          outlets: archivedOutletPhotos
-        }
+        audit: currentAudit
       });
 
+      // Batasi arsip maksimal 120 hari terakhir agar localStorage tetap ringan
       if (appState.history.length > 120) {
         appState.history = appState.history.slice(0, 120);
       }
 
-      // Rotasi stok titipan untuk outlet yang sudah dikunjungi
+      // 2. Pindahkan Kirim Baru hari ini menjadi Titipan Lalu untuk outlet yang sudah dikunjungi
       appState.outlets.forEach(outlet => {
         const visit = appState.session.visits?.[outlet.id];
         if (visit && visit.visited) {
@@ -3737,14 +2881,11 @@
         }
       });
 
-      // Reset sesi harian untuk tanggal baru
+      // 3. Reset sesi harian untuk tanggal baru
       appState.session = {
         date: nextDate,
         centralLoad: {},
         visits: {},
-        muatanPhotoIds: [],
-        auditPhotoIds: [],
-        outletPhotos: {},
         walletAudit: {
           physicalCash: 0,
           physicalCashSet: false,
@@ -3755,15 +2896,15 @@
 
       saveState();
       closeModal();
-      activeTab = 'load';
+      activeTab = 'load'; // Langsung arahkan ke Muatan Pusat untuk persiapan berangkat hari baru
       renderAll();
       showToast(`Sesi hari baru (${formatTanggalID(nextDate)}) siap digunakan!`, 'success');
     }
 
     /* =========================================================================
-       15. LAPORAN WHATSAPP, EXPORT CSV, BACKUP & RESTORE JSON (TERMASUK FOTO)
+       12. LAPORAN WHATSAPP, EXPORT CSV, BACKUP & RESTORE JSON
        ========================================================================= */
-    function buildWhatsAppText(dateStr, audit, photoCounts = null) {
+    function buildWhatsAppText(dateStr, audit) {
       const lines = [];
       lines.push(`*LAPORAN KURIR JAJAN — KURIRTRACK*`);
       lines.push(`Tanggal: ${formatTanggalID(dateStr)}`);
@@ -3805,10 +2946,6 @@
         lines.push(`• Cek Dompet Fisik: ${formatRp(audit.physicalCash)} (${wSt})`);
       }
 
-      if (photoCounts) {
-        lines.push(`• Bukti Foto Tersimpan: *${photoCounts.total} foto* (Muatan: ${photoCounts.muatan}, Outlet: ${photoCounts.outlet}, Setoran: ${photoCounts.audit})`);
-      }
-
       if (audit.hasAnyMinus) {
         lines.push(``);
         lines.push(`*⚠️ DAFTAR SELISIH / MINUS:*`);
@@ -3831,6 +2968,7 @@
     }
 
     function copyTextToClipboard(text) {
+      // Gunakan textarea + execCommand('copy') agar kompatibel 100% termasuk di iFrame
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -3855,13 +2993,7 @@
 
     function copyWhatsAppReport() {
       const audit = computeFullAudit(appState);
-      const ps = getSessionPhotoSummary(appState.session);
-      const text = buildWhatsAppText(appState.session.date, audit, {
-        total: ps.totalCount,
-        muatan: ps.muatanCount,
-        outlet: ps.outletCount,
-        audit: ps.auditCount
-      });
+      const text = buildWhatsAppText(appState.session.date, audit);
       if (copyTextToClipboard(text)) {
         showToast('Laporan WhatsApp berhasil disalin! Siap ditempel ke chat.', 'success');
       } else {
@@ -3872,18 +3004,7 @@
     function copyWhatsAppReportFromHistory(histId) {
       const entry = appState.history.find(h => h.id === histId);
       if (!entry) return;
-      const mCount = resolvePhotosByIds(entry.photos?.muatan || []).length;
-      const aCount = resolvePhotosByIds(entry.photos?.audit || []).length;
-      let oCount = 0;
-      Object.values(entry.photos?.outlets || {}).forEach(o => {
-        oCount += resolvePhotosByIds(o.ids || []).length;
-      });
-      const text = buildWhatsAppText(entry.date, entry.audit, {
-        total: mCount + aCount + oCount,
-        muatan: mCount,
-        outlet: oCount,
-        audit: aCount
-      });
+      const text = buildWhatsAppText(entry.date, entry.audit);
       if (copyTextToClipboard(text)) {
         showToast(`Laporan WA tanggal ${entry.date} berhasil disalin!`, 'success');
       }
@@ -3891,29 +3012,16 @@
 
     function exportBackupJSON() {
       try {
-        const includePhotos = document.getElementById('backup-include-photos')?.checked ?? true;
-        const payload = {
-          ...appState,
-          exportedAt: new Date().toISOString(),
-          photosBundle: includePhotos ? Array.from(photoCache.values()) : []
-        };
-
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const suffix = includePhotos ? 'lengkap-foto' : 'ringan';
-        a.download = `kurirtrack-backup-${suffix}-${appState.session.date || getTodayISO()}.json`;
+        a.download = `kurirtrack-backup-${appState.session.date || getTodayISO()}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(
-          includePhotos
-            ? `Backup JSON lengkap (${payload.photosBundle.length} foto) berhasil diunduh.`
-            : 'Backup JSON ringan (tanpa foto) berhasil diunduh.',
-          'success'
-        );
+        showToast('File Backup JSON berhasil diunduh.', 'success');
       } catch (err) {
         showToast('Gagal membuat file backup JSON.', 'error');
       }
@@ -3931,31 +3039,16 @@
           if (!parsed || !Array.isArray(parsed.items) || !Array.isArray(parsed.outlets) || !parsed.session) {
             throw new Error('Format file bukan backup KurirTrack yang valid.');
           }
-          const bundledPhotos = Array.isArray(parsed.photosBundle) ? parsed.photosBundle : [];
           openConfirmDialog({
             title: 'Pulihkan Data dari Backup?',
-            message: `File "${file.name}" berisi ${parsed.items.length} jajan, ${parsed.outlets.length} outlet, ${(parsed.history || []).length} arsip riwayat, dan ${bundledPhotos.length} foto bukti. Data saat ini akan diganti.`,
+            message: `File "${file.name}" berisi ${parsed.items.length} jajan, ${parsed.outlets.length} outlet, dan ${(parsed.history || []).length} arsip riwayat. Data saat ini akan diganti.`,
             confirmText: 'Ya, Pulihkan',
             danger: false,
-            onConfirm: async () => {
-              const cleanState = { ...parsed };
-              delete cleanState.photosBundle;
-              delete cleanState.exportedAt;
-              ensureSessionPhotoContainers(cleanState.session);
-
-              appState = cleanState;
+            onConfirm: () => {
+              appState = parsed;
               saveState();
-
-              if (bundledPhotos.length > 0) {
-                for (const p of bundledPhotos) {
-                  if (p && p.id && p.dataUrl) {
-                    await dbPutPhoto(p);
-                  }
-                }
-              }
-
               renderAll();
-              showToast(`Data & ${bundledPhotos.length} foto berhasil dipulihkan!`, 'success');
+              showToast('Data berhasil dipulihkan dari file Backup JSON!', 'success');
             }
           });
         } catch (err) {
@@ -3968,11 +3061,10 @@
     function exportSessionCSV() {
       const audit = computeFullAudit(appState);
       const rows = [
-        ['Tanggal', 'Outlet', 'Status', 'Titipan Lalu (pcs)', 'Retur (pcs)', 'Terjual (pcs)', 'Kirim Baru (pcs)', 'Wajib Bayar (Rp)', 'Tunai (Rp)', 'Transfer (Rp)', 'Total Bayar (Rp)', 'Selisih (Rp)', 'Jumlah Foto', 'Catatan']
+        ['Tanggal', 'Outlet', 'Status', 'Titipan Lalu (pcs)', 'Retur (pcs)', 'Terjual (pcs)', 'Kirim Baru (pcs)', 'Wajib Bayar (Rp)', 'Tunai (Rp)', 'Transfer (Rp)', 'Total Bayar (Rp)', 'Selisih (Rp)', 'Catatan']
       ];
 
       audit.outletMetrics.forEach(m => {
-        const photoCount = resolvePhotosByIds(appState.session.outletPhotos?.[m.outletId] || []).length;
         rows.push([
           appState.session.date,
           m.outletName,
@@ -3986,14 +3078,12 @@
           m.transferPaid,
           m.totalPaid,
           m.diff,
-          photoCount,
           m.note
         ]);
       });
 
-      const ps = getSessionPhotoSummary(appState.session);
       rows.push([]);
-      rows.push(['RINGKASAN', '', audit.overallLabel, '', audit.totalReturnQty, audit.totalSoldQty, audit.totalSentQty, audit.totalDueAll, audit.totalCashIn, audit.totalTransferIn, audit.totalPaidAll, audit.tagihanDiff, ps.totalCount, `Ops: ${audit.opsCost} | Setor Pusat: ${audit.totalSetorPusat}`]);
+      rows.push(['RINGKASAN', '', audit.overallLabel, '', audit.totalReturnQty, audit.totalSoldQty, audit.totalSentQty, audit.totalDueAll, audit.totalCashIn, audit.totalTransferIn, audit.totalPaidAll, audit.tagihanDiff, `Ops: ${audit.opsCost} | Setor Pusat: ${audit.totalSetorPusat}`]);
 
       const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -4008,72 +3098,19 @@
       showToast('File CSV rekap berhasil diunduh.', 'success');
     }
 
-    function openResetEmptyModal() {
-      const stats = getPhotoStorageStats();
-      const modalRoot = document.getElementById('modal-root');
-      modalRoot.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-
-      modalRoot.innerHTML = `
-        <div class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-[#111114] border border-zinc-800 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl animate-fade-up">
-            <div class="space-y-1.5">
-              <h3 class="text-base font-bold text-white">Hapus Data Contoh / Mulai Kosong?</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Semua daftar jajan, outlet, sesi hari ini, dan riwayat akan dikosongkan agar Anda bisa input data kerja asli dari nol.</p>
-            </div>
-
-            ${stats.count > 0 ? `
-              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 cursor-pointer select-none">
-                <input id="reset-clear-photos-chk" type="checkbox" checked class="w-4 h-4 accent-rose-500" />
-                <div class="text-xs">
-                  <span class="font-semibold text-rose-200">Hapus juga ${stats.count} foto bukti (${formatBytes(stats.totalBytes)})</span>
-                  <span class="block text-[11px] text-rose-300/80">Membersihkan ruang penyimpanan foto di IndexedDB.</span>
-                </div>
-              </label>
-            ` : ''}
-
-            <div class="flex items-center gap-2 pt-1">
-              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300">Batal</button>
-              <button type="button" onclick="executeResetEmpty()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">Ya, Mulai Kosong</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    async function executeResetEmpty() {
-      const clearPhotos = document.getElementById('reset-clear-photos-chk')?.checked ?? false;
-      appState = createEmptyData();
-      saveState();
-      if (clearPhotos) {
-        await dbClearAllPhotos();
-      }
-      closeModal();
-      activeTab = 'master';
-      activeMasterSub = 'items';
-      renderAll();
-      showToast('Data dikosongkan. Silakan isi Master Jajan & Outlet Anda.', 'info');
-    }
-
-    function confirmClearAllPhotosOnly() {
-      const stats = getPhotoStorageStats();
+    function confirmResetEmpty() {
       openConfirmDialog({
-        title: `Hapus Semua ${stats.count} Foto Bukti?`,
-        message: `Semua foto (${formatBytes(stats.totalBytes)}) di sesi hari ini dan riwayat akan dihapus permanen. Data angka & laporan teks tetap utuh.`,
-        confirmText: 'Ya, Hapus Semua Foto',
+        title: 'Hapus Semua Data & Mulai Kosong?',
+        message: 'Semua data contoh, daftar jajan, outlet, sesi hari ini, dan riwayat akan dikosongkan agar Anda bisa input data asli dari nol.',
+        confirmText: 'Ya, Mulai Kosong',
         danger: true,
-        onConfirm: async () => {
-          await dbClearAllPhotos();
-          ensureSessionPhotoContainers(appState.session);
-          appState.session.muatanPhotoIds = [];
-          appState.session.auditPhotoIds = [];
-          appState.session.outletPhotos = {};
-          (appState.history || []).forEach(h => {
-            if (h.photos) h.photos = { muatan: [], audit: [], outlets: {} };
-          });
+        onConfirm: () => {
+          appState = createEmptyData();
           saveState();
+          activeTab = 'master';
+          activeMasterSub = 'items';
           renderAll();
-          showToast('Semua foto bukti berhasil dibersihkan.', 'info');
+          showToast('Data dikosongkan. Silakan isi Master Jajan & Outlet Anda.', 'info');
         }
       });
     }
@@ -4081,7 +3118,7 @@
     function confirmLoadSample() {
       openConfirmDialog({
         title: 'Muat Ulang Data Contoh?',
-        message: 'Data saat ini akan diganti dengan data simulasi (5 jajan & 4 outlet contoh, termasuk 1 skenario minus) untuk mencoba fitur.',
+        message: 'Data saat ini akan diganti dengan data simulasi (5 jajan & 4 outlet contoh) untuk mencoba fitur.',
         confirmText: 'Muat Data Contoh',
         danger: false,
         onConfirm: () => {
@@ -4095,7 +3132,7 @@
     }
 
     /* =========================================================================
-       16. UTILITAS MODAL, CONFIRM DIALOG & TOAST (TANPA ALERT/CONFIRM BROWSER)
+       13. UTILITAS MODAL, CONFIRM DIALOG & TOAST (TANPA ALERT/CONFIRM BROWSER)
        ========================================================================= */
     function closeModal() {
       const modalRoot = document.getElementById('modal-root');
@@ -4174,21 +3211,285 @@
       }, 3200);
     }
 
-    /* =========================================================================
-       17. INISIALISASI APLIKASI (LOAD INDEXEDDB FOTO + RENDER)
-       ========================================================================= */
-    window.addEventListener('DOMContentLoaded', async () => {
-      await initPhotoStorage();
-      renderAll();
-    });
 
-    // Tutup Lightbox dengan tombol Escape di desktop
-    window.addEventListener('keydown', (e) => {
-      if (activeLightbox) {
-        if (e.key === 'Escape') closeLightbox();
-        else if (e.key === 'ArrowLeft') stepLightbox(-1);
-        else if (e.key === 'ArrowRight') stepLightbox(1);
+    /* ===== TAMBAHAN: harga outlet, Maps, kembalian, GPS, PDF ===== */
+    const findOutlet = id => appState.outlets.find(o => o.id === id);
+    function priceOf(outlet, item) {
+      const o = typeof outlet === 'string' ? findOutlet(outlet) : outlet;
+      return Number(o?.prices?.[item.id] ?? item.price);
+    }
+    function coordsOf(o) {
+      const t = o?.loc || '';
+      const m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+      return m ? [Number(m[1]), Number(m[2])] : null;
+    }
+    function mapsBtn(o) {
+      const c = coordsOf(o);
+      const url = c ? `https://www.google.com/maps/dir/?api=1&destination=${c[0]},${c[1]}`
+        : /^https:\/\//i.test(o.loc || '') ? o.loc
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.name + ' ' + (o.address || ''))}`;
+      return `<a class="kt-btn" href="${escHtml(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Maps</a>`;
+    }
+    function saveAsUsual() {
+      findOutlet(activeVisitModal.outletId).defaultDelivery = { ...activeVisitModal.newDelivery };
+      saveState(); showToast('Jatah biasa outlet ini diperbarui.', 'success');
+    }
+    function cashDue() {
+      return Math.max(0, computeDraftVisitTotals().totalDue - (activeVisitModal.paymentMethod === 'campuran' ? Number(activeVisitModal.transferPaid || 0) : 0));
+    }
+    function changeHtml() {
+      const t = activeVisitModal.tendered; if (!t) return '';
+      let diff = t - cashDue();
+      if (diff < 0) return `<div class="text-rose-400 font-bold text-sm">Uang kurang ${formatRp(-diff)}</div>`;
+      const total = diff, parts = [];
+      [100000,50000,20000,10000,5000,2000,1000,500,200,100].forEach(p => { const n = Math.floor(diff / p); if (n) { parts.push(`${n} x ${formatRp(p)}`); diff -= n * p; } });
+      return `<div class="text-emerald-400 font-extrabold text-xl">Kembalian ${formatRp(total)}</div><div class="text-xs text-zinc-400">${parts.join(', ')}${diff ? `, sisa ${formatRp(diff)}` : ''}</div>`;
+    }
+    function applyTendered() {
+      const d = activeVisitModal;
+      d.cashPaid = d.owe ? d.tendered : Math.min(d.tendered, cashDue());
+      const c = document.getElementById('vm-cash-input'); if (c) c.value = d.cashPaid || '';
+      const box = document.getElementById('vm-change'); if (box) box.innerHTML = changeHtml();
+    }
+    function setTendered(v, fill) {
+      activeVisitModal.tendered = safeInt(v || 0);
+      if (fill) document.getElementById('vm-tendered').value = activeVisitModal.tendered || '';
+      applyTendered(); refreshVisitModalMetrics();
+    }
+
+    let gpsWatch = null, gpsPos = null, gpsInfo = null, wake = null;
+    let map = null, me = null, ring = null, trail = null, follow = true;
+    async function keepAwake() {
+      try { if (gpsWatch !== null && document.visibilityState === 'visible') wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', keepAwake);
+    function makeMap() {
+      if (map) { map.remove(); map = null; }
+      me = ring = trail = null; follow = true;
+      const el = document.getElementById('gps-map');
+      if (!window.L) { el.textContent = 'Peta gagal dimuat. Cek internet.'; return; }
+      map = L.map(el).setView(gpsPos || appState.outlets.map(coordsOf).find(Boolean) || [-2.5, 118], gpsPos ? 17 : 5);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap', referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(map);
+      appState.outlets.forEach(o => { const c = coordsOf(o); if (c) L.circleMarker(c, { radius: 7, color: '#f59e0b' }).addTo(map).bindTooltip(escHtml(o.name)); });
+      map.on('dragstart', () => follow = false);
+      updateMap();
+    }
+    function updateMap() {
+      if (!map || !document.getElementById('gps-map')) return;
+      const path = appState.session.track?.path || [];
+      if (!trail) trail = L.polyline(path, { color: '#2563eb', weight: 4 }).addTo(map);
+      else trail.setLatLngs(path);
+      if (!gpsPos) return;
+      if (!me) {
+        me = L.marker(gpsPos, { icon: L.divIcon({ className: '', html: '<div class="live-dot"></div>', iconSize: [18, 18] }) }).addTo(map);
+        ring = L.circle(gpsPos, { radius: gpsInfo?.acc || 0, weight: 1, fillOpacity: 0.1 }).addTo(map);
+        map.setView(gpsPos, 17);
       }
+      me.setLatLng(gpsPos); ring.setLatLng(gpsPos).setRadius(gpsInfo?.acc || 0);
+      if (follow) map.panTo(gpsPos);
+    }
+    function followMe() { follow = true; if (map && gpsPos) map.setView(gpsPos, 17); }
+    const gpsFail = () => showToast('Lokasi gagal. Izinkan GPS dan buka lewat https.', 'error');
+    function fillMyLocation() {
+      if (!navigator.geolocation) return gpsFail();
+      navigator.geolocation.getCurrentPosition(p => {
+        const i = document.getElementById('out-loc-inp');
+        if (i) i.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`;
+      }, gpsFail, { enableHighAccuracy: true, timeout: 15000 });
+    }
+    function meters(a, b) {
+      const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) * r / 2), y = (b[0] - a[0]) * r;
+      return Math.hypot(x, y) * 6371000;
+    }
+    function toggleGps() {
+      if (gpsWatch !== null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; }
+      else if (!navigator.geolocation) return gpsFail();
+      else gpsWatch = navigator.geolocation.watchPosition(onGps, gpsFail, { enableHighAccuracy: true, maximumAge: 5000 });
+      document.getElementById('gps-head').textContent = gpsWatch === null ? 'Lokasi' : 'Melacak';
+      if (gpsWatch === null) { wake?.release().catch(() => {}); wake = null; stopLive(); gpsPos = null; lastSent = 0; } else keepAwake();
+      drawGps();
+    }
+    function onGps(p) {
+      gpsInfo = { acc: p.coords.accuracy, speed: p.coords.speed, time: new Date().toLocaleTimeString('id-ID') };
+      gpsPos = [p.coords.latitude, p.coords.longitude];
+      const s = appState.session, t = s.track || (s.track = { distance: 0, last: null, arrivals: {} });
+      if (p.coords.accuracy <= 60) {
+        if (!t.path) t.path = [];
+        if (!t.last) t.last = gpsPos;
+        if (!t.path.length) t.path.push(gpsPos);
+        const m = meters(t.last, gpsPos);
+        if (m >= 20) {
+          t.distance += m; t.last = gpsPos; t.path.push(gpsPos);
+          if (t.path.length > 3000) t.path = t.path.filter((_, i) => i % 2 === 0);
+        }
+        appState.outlets.forEach(o => {
+          const c = coordsOf(o);
+          if (c && !t.arrivals[o.id] && meters(c, gpsPos) <= 75) {
+            t.arrivals[o.id] = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            showToast(`Kamu sudah dekat ${o.name}.`, 'success');
+          }
+        });
+        saveState();
+      }
+      sendLive();
+      drawGps();
+    }
+    function drawGps() {
+      const el = document.getElementById('gps-body'); if (!el) return;
+      updateMap();
+      const t = appState.session.track;
+      const list = appState.outlets.map(o => ({ o, m: gpsPos && coordsOf(o) ? meters(gpsPos, coordsOf(o)) : Infinity })).sort((a, b) => (a.m - b.m) || 0);
+      const here = gpsPos ? `https://www.google.com/maps/search/?api=1&query=${gpsPos[0]},${gpsPos[1]}` : '';
+      el.innerHTML = `<button class="kt-btn" onclick="toggleGps()">${gpsWatch === null ? 'Mulai live' : 'Berhenti live'}</button> <button class="kt-btn" onclick="followMe()">Ikuti saya</button>
+        ${gpsInfo ? `<p class="text-xs ${gpsWatch === null ? 'text-zinc-400' : 'text-emerald-400'}">${gpsWatch === null ? 'Berhenti' : 'LIVE'}, update ${gpsInfo.time}, akurasi ${Math.round(gpsInfo.acc)} m${gpsInfo.speed != null ? `, ${Math.round(gpsInfo.speed * 3.6)} km/jam` : ''}</p>` : ''}
+        <p class="text-xs text-zinc-300 live-status">${escHtml(liveStatus)}</p>
+        <p class="text-sm">Jarak tercatat hari ini: <b>${((t?.distance || 0) / 1000).toFixed(2)} km</b></p>
+        ${here ? `<a class="kt-btn" target="_blank" rel="noopener" href="${here}">Lihat posisiku</a> <a class="kt-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Posisi saya sekarang: ' + here)}">Kirim ke WA</a>` : '<p class="text-xs text-zinc-400">Posisi belum terbaca.</p>'}
+        ${list.map(({ o, m }) => `<div class="flex justify-between gap-2 items-center border-t border-zinc-800 pt-2 text-xs"><span>${escHtml(o.name)}<br><span class="text-zinc-400">${m === Infinity ? 'jarak belum ada' : m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km'}${t?.arrivals[o.id] ? ', tiba ' + t.arrivals[o.id] : ''}</span></span>${mapsBtn(o)}</div>`).join('')}
+        <p class="text-[11px] text-zinc-500">Pelacakan hanya jalan selama halaman terbuka dan layar menyala. Jarak dihitung garis lurus antar titik.</p>`;
+    }
+    function openGps() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden'); activeVisitModal = null;
+      root.innerHTML = `<div class="fixed inset-0 bg-black/75 flex items-end sm:items-center justify-center" onclick="if(event.target===this) closeModal()"><div class="bg-[#111114] w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3"><div class="flex justify-between"><h3 class="font-bold">Lokasi saya</h3><button class="kt-btn" onclick="closeModal()">Tutup</button></div><div id="gps-map"></div><div id="gps-body" class="space-y-3"></div></div></div>`;
+      makeMap(); drawGps();
+    }
+
+    function doPrint(html) {
+      let a = document.getElementById('print-area');
+      if (!a) { a = document.createElement('div'); a.id = 'print-area'; document.body.appendChild(a); }
+      a.innerHTML = html; window.print();
+    }
+    const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+    const owedOf = id => { const v = appState.session.visits[id]; return v?.owe && v.tendered ? Math.max(0, v.tendered - computeOutletMetrics(findOutlet(id), v).totalDue + (v.transferPaid || 0)) : 0; };
+    function printReport() {
+      const a = computeFullAudit(appState), t = appState.session.track;
+      doPrint(`<h1>Laporan Kurir Jajan</h1><p>${escHtml(formatTanggalID(appState.session.date))} | Pengantar: ${escHtml(appState.courier || '-')} | ${a.overallLabel}</p>
+        ${table(['Outlet','Terjual','Retur','Kirim','Tagihan','Dibayar','Selisih','Utang kembalian','Tiba','Catatan'], a.outletMetrics.map(m => m.visited ? [m.outletName, m.soldQtyTotal, m.returnQtyTotal, m.newDeliveryQtyTotal, formatRp(m.totalDue), formatRp(m.totalPaid), formatRp(m.diff), formatRp(owedOf(m.outletId)), t?.arrivals[m.outletId] || '-', m.note] : [m.outletName, 'Belum dikunjungi','','','','','','','','']))}
+        ${table(['Keuangan','Jumlah'], [['Omzet', formatRp(a.totalDueAll)], ['Tunai masuk', formatRp(a.totalCashIn)], ['Transfer', formatRp(a.totalTransferIn)], ['Operasional', formatRp(a.opsCost)], ['Total setor pusat', formatRp(a.totalSetorPusat)], ['Jarak tercatat', ((t?.distance || 0) / 1000).toFixed(2) + ' km']])}`);
+    }
+    function printNota(id) {
+      const o = findOutlet(id), v = appState.session.visits[id]; if (!v) return;
+      const m = computeOutletMetrics(o, v);
+      doPrint(`<h1>Nota ${escHtml(o.name)}</h1><p>${escHtml(formatTanggalID(appState.session.date))} | Pengantar: ${escHtml(o.courier || appState.courier || '-')}</p><p>Data kunjungan tersimpan</p>
+        ${table(['Jajan','Terjual','Retur','Kirim baru','Subtotal'], m.perItem.filter(r => r.prev || r.sent).map(r => [r.name, r.sold, r.ret, r.sent, formatRp(r.subtotal)]))}
+        ${table(['Pembayaran','Jumlah'], [['Tagihan', formatRp(m.totalDue)], ['Uang diterima tunai', formatRp(v.tendered || v.cashPaid)], ['Transfer', formatRp(v.transferPaid)], ['Kembalian diberikan', formatRp(!v.owe && v.tendered ? Math.max(0, v.tendered - v.cashPaid) : 0)], ['Utang kembalian', formatRp(owedOf(id))], ['Selisih', formatRp(m.diff)]])}`);
+    }
+
+
+
+    /* ===== PANTAU LIVE (Firebase) ===== */
+    const FB_KEY = 'kurirtrack_firebase';
+    let fbUser = null, fbReady = false, isAdmin = false, couriers = {}, offset = 0;
+    let adminMap = null, markers = {}, fitted = false, lastSent = 0, liveStatus = 'Belum login di tab Pantau, owner tidak bisa melihat.';
+    function setStatus(t) { liveStatus = t; document.querySelectorAll('.live-status').forEach(e => e.textContent = t); }
+    function startFirebase() {
+      let cfg; try { cfg = JSON.parse(localStorage.getItem(FB_KEY)); } catch (e) {}
+      if (!cfg || !window.firebase?.database) return;
+      try {
+        firebase.initializeApp(cfg); fbReady = true;
+        firebase.database().ref('.info/serverTimeOffset').on('value', s => offset = s.val() || 0);
+        firebase.auth().onAuthStateChanged(u => {
+          firebase.database().ref('lokasi').off();
+          fbUser = u; isAdmin = false; couriers = {};
+          setStatus(u ? 'Siap. Tekan Mulai live agar owner bisa melihat.' : 'Belum login di tab Pantau, owner tidak bisa melihat.');
+          if (u) firebase.database().ref('lokasi').on('value', s => {
+            const first = !isAdmin; isAdmin = true; couriers = s.val() || {};
+            if (activeTab === 'pantau') first ? renderAll() : drawAdmin();
+          }, () => {});
+          if (activeTab === 'pantau') renderAll();
+        });
+      } catch (e) { setStatus('Pengaturan Firebase salah.'); }
+    }
+    function saveConfig() {
+      const t = document.getElementById('fb-config').value, cfg = {};
+      ['apiKey','authDomain','databaseURL','projectId','appId'].forEach(k => {
+        const m = t.match(new RegExp(k + `["']?\\s*:\\s*["']([^"']+)`)); if (m) cfg[k] = m[1];
+      });
+      if (!cfg.apiKey || !cfg.databaseURL) return showToast('apiKey dan databaseURL wajib ada.', 'error');
+      localStorage.setItem(FB_KEY, JSON.stringify(cfg)); location.reload();
+    }
+    function resetConfig() { localStorage.removeItem(FB_KEY); location.reload(); }
+    function loginPantau(e) {
+      e.preventDefault();
+      firebase.auth().signInWithEmailAndPassword(e.target.email.value.trim(), e.target.password.value)
+        .catch(() => showToast('Login gagal. Cek email, sandi, dan internet.', 'error'));
+    }
+    const myRef = () => firebase.database().ref('lokasi/' + fbUser.uid);
+    function sendLive(force) {
+      if (!fbUser || isAdmin || gpsWatch === null || !gpsPos || (!force && Date.now() - lastSent < 10000)) return;
+      lastSent = Date.now();
+      const a = computeFullAudit(appState);
+      myRef().onDisconnect().update({ active: false });
+      myRef().set({ name: appState.courier || fbUser.email, lat: gpsPos[0], lng: gpsPos[1], acc: gpsInfo.acc, speed: gpsInfo.speed || 0,
+        km: (appState.session.track?.distance || 0) / 1000, done: a.visitedCount, total: a.outletsCount, active: true, t: firebase.database.ServerValue.TIMESTAMP })
+        .then(() => { if (gpsWatch !== null) setStatus('Terkirim ke owner ' + new Date().toLocaleTimeString('id-ID')); })
+        .catch(() => setStatus('Ditolak server. Cek aturan database dan daftar kurir.'));
+    }
+    setInterval(() => { sendLive(true); drawAdmin(); }, 15000);
+    function stopLive() {
+      if (!fbUser || isAdmin) return;
+      setStatus('Live berhenti.');
+      return myRef().update({ active: false }).catch(() => {});
+    }
+    async function logoutPantau() {
+      if (gpsWatch !== null) toggleGps();
+      await firebase.auth().signOut();
+    }
+    const RULES = `{
+  "rules": {
+    "admin": { "$uid": { ".read": "auth != null && auth.uid === $uid" } },
+    "lokasi": {
+      ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && root.child('kurir').child(auth.uid).val() === true"
+      }
+    }
+  }
+}`;
+    function renderPantau() {
+      const guide = `<details class="glass-card rounded-2xl p-4 text-xs text-zinc-300"><summary class="font-bold">Cara pasang (sekali saja)</summary>
+        <ol class="list-decimal pl-4 mt-2 space-y-1"><li>Buat project di console.firebase.google.com.</li><li>Authentication: aktifkan Email/Password, lalu tambah akun untuk owner dan tiap kurir.</li><li>Realtime Database: buat database, buka tab Rules, tempel aturan di bawah, Publish.</li><li>Tab Data: isi admin/UID_OWNER = true dan kurir/UID_KURIR = true (tipe boolean).</li><li>Project settings: tambah Web app, salin firebaseConfig, tempel di tab ini pada tiap HP.</li><li>Taruh file ini di hosting https.</li></ol>
+        <pre class="mt-2 p-2 bg-black rounded-lg overflow-x-auto select-all">${escHtml(RULES)}</pre></details>`;
+      let body;
+      if (!fbReady) body = `<textarea id="fb-config" rows="7" class="kt-inp" placeholder="Tempel firebaseConfig di sini"></textarea><button class="kt-btn" onclick="saveConfig()">Simpan pengaturan</button>`;
+      else if (!fbUser) body = `<form onsubmit="loginPantau(event)" class="space-y-2"><input name="email" type="email" required placeholder="Email" class="kt-inp"><input name="password" type="password" required placeholder="Kata sandi" class="kt-inp"><button class="kt-btn">Masuk</button></form><button class="kt-btn" onclick="resetConfig()">Ganti pengaturan Firebase</button>`;
+      else body = `<div class="flex justify-between items-center gap-2 text-xs"><span>${escHtml(fbUser.email)} (${isAdmin ? 'owner/admin' : 'kurir'})</span><button class="kt-btn" onclick="logoutPantau()">Keluar</button></div>` + (isAdmin
+        ? `<div id="admin-map" style="height:380px;border-radius:14px;isolation:isolate"></div><div id="admin-list" class="space-y-2"></div>`
+        : `<p class="text-xs live-status">${escHtml(liveStatus)}</p><button class="kt-btn" onclick="openGps()">Buka live location</button><p class="text-xs text-zinc-400">Selama live, owner melihat posisi, jarak, dan jumlah outlet yang selesai.</p>`);
+      return `<div class="space-y-3"><h2 class="text-lg font-bold">Pantau kurir</h2>${body}${guide}</div>`;
+    }
+    function initPantau() {
+      if (adminMap) { adminMap.remove(); adminMap = null; }
+      markers = {}; fitted = false;
+      const el = document.getElementById('admin-map');
+      if (!el || !window.L) return;
+      adminMap = L.map(el).setView([-2.5, 118], 5);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap', referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(adminMap);
+      drawAdmin();
+    }
+    function drawAdmin() {
+      const list = document.getElementById('admin-list');
+      if (!list || !adminMap) return;
+      const all = Object.entries(couriers).filter(([, c]) => Number.isFinite(c.lat) && Number.isFinite(c.lng));
+      list.innerHTML = all.map(([id, c]) => {
+        const age = Math.max(0, Math.round((Date.now() + offset - c.t) / 1000));
+        const on = c.active && age < 60;
+        const label = `${c.name}: ${on ? 'LIVE' : 'tidak live, terakhir ' + (age < 60 ? age + ' detik' : Math.round(age / 60) + ' menit') + ' lalu'}`;
+        if (!markers[id]) markers[id] = L.circleMarker([c.lat, c.lng], { radius: 10 }).addTo(adminMap).bindTooltip('');
+        markers[id].setLatLng([c.lat, c.lng]).setStyle({ color: on ? '#2563eb' : '#71717a', fillOpacity: 0.8 }).setTooltipContent(escHtml(label));
+        return `<div class="glass-card rounded-xl p-3 flex justify-between gap-2 text-xs"><span><b class="${on ? 'text-emerald-400' : 'text-zinc-400'}">${escHtml(label)}</b><br>${Number(c.done)}/${Number(c.total)} outlet, ${Number(c.km).toFixed(2)} km, ${Math.round(c.speed * 3.6)} km/jam</span><a class="kt-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(c.lat)},${Number(c.lng)}">Maps</a></div>`;
+      }).join('') || '<p class="text-xs text-zinc-400">Belum ada kurir yang mengirim lokasi.</p>';
+      if (!fitted && all.length) { adminMap.fitBounds(all.map(([, c]) => [c.lat, c.lng]), { maxZoom: 16 }); fitted = true; }
+    }
+    startFirebase();
+
+    /* =========================================================================
+       14. INISIALISASI APLIKASI
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
     });
   </script>
 </body>
