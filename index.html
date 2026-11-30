@@ -1674,7 +1674,7 @@
               </div>
             </div>
 
-            ${m.visited ? '' : planLine(outlet)}
+            ${m.visited ? '' : planLine(outlet) + dueLine(outlet)}
 
             ${m.visited ? `
               <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-0.5">
@@ -1739,6 +1739,7 @@
         photo: existing?.photo || ''
       };
 
+      initBatches(outlet, existing);
       renderVisitModal();
     }
 
@@ -1791,6 +1792,8 @@
 
             <!-- Scrollable Body -->
             <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+              ${batchHtml()}
 
               <!-- BAGIAN 1: DAFTAR JAJAN -->
               <div class="space-y-3">
@@ -2240,6 +2243,7 @@
       if (!outlet) return;
 
       // Simpan perubahan Titipan Lalu jika user mengubahnya untuk penyesuaian hari pertama
+      outlet.batches = d.batches;
       outlet.prevStock = { ...d.prevStock };
 
       // Pastikan pembayaran sesuai metode
@@ -2257,7 +2261,8 @@
         note: (d.note || '').trim(),
         tendered: d.paymentMethod === 'transfer' ? 0 : d.tendered,
         owe: d.owe,
-        photo: d.photo
+        photo: d.photo,
+        settled: [...d.settled]
       };
 
       const pinned = !d.visitedBefore && !outlet.loc && gpsWatch !== null && gpsPos && gpsInfo?.acc <= 30;
@@ -2611,6 +2616,8 @@
       if (outletId) {
         const idx = appState.outlets.findIndex(o => o.id === outletId);
         if (idx >= 0) {
+          // titipan diubah manual: rincian per tanggal dimulai ulang
+          if (appState.items.some(i => Number(prevStock[i.id] || 0) !== Number(appState.outlets[idx].prevStock?.[i.id] || 0))) delete appState.outlets[idx].batches;
           appState.outlets[idx] = { ...appState.outlets[idx], name, address, notes, defaultDelivery, prevStock, ...extra };
         }
         showToast('Data outlet diperbarui.', 'success');
@@ -2894,11 +2901,14 @@
       appState.outlets.forEach(outlet => {
         const visit = appState.session.visits?.[outlet.id];
         if (visit && visit.visited) {
-          const nextPrev = {};
-          appState.items.forEach(item => {
-            nextPrev[item.id] = Math.max(0, Number(visit.newDelivery?.[item.id] || 0));
-          });
-          outlet.prevStock = nextPrev;
+          // Titipan yang belum ditagih tetap disimpan, kiriman hari ini ditambahkan per tanggal
+          const all = batchesOf(outlet);
+          const settled = visit.settled ?? all.map(x => x.date);
+          const rest = all.filter(x => !settled.includes(x.date));
+          const sent = sumBatches([{ qty: visit.newDelivery || {} }]);
+          if (Object.values(sent).some(Boolean)) rest.push({ date: appState.session.date, qty: sent });
+          outlet.batches = rest;
+          outlet.prevStock = sumBatches(rest);
         }
       });
 
@@ -3590,6 +3600,45 @@
       return `<div class="glass-card rounded-2xl p-4 mt-5 space-y-2 text-xs"><h3 class="text-sm font-bold">Penjualan ${days.length} hari kerja terakhir</h3>
         <p>Omzet ${formatRp(days.reduce((n, a) => n + (a.totalDueAll || 0), 0))}</p>
         ${rows.map(r => `<div class="flex justify-between gap-2 border-t border-zinc-800 pt-2"><span>${escHtml(r.name)}</span><span>laku ${r.sold}, retur ${r.ret} (${r.sold + r.ret ? Math.round(r.ret * 100 / (r.sold + r.ret)) : 0}%)</span></div>`).join('')}</div>`;
+    }
+
+    /* ===== TITIPAN PER TANGGAL & JADWAL AMBIL UANG ===== */
+    const batchesOf = o => o.batches ?? (Object.values(o.prevStock || {}).some(Boolean) ? [{ date: '', qty: { ...o.prevStock } }] : []);
+    const sumBatches = list => Object.fromEntries(appState.items.map(i => [i.id, list.reduce((n, b) => n + Math.max(0, Number(b.qty[i.id] || 0)), 0)]));
+    const ageOf = date => Math.round((new Date(appState.session.date) - new Date(date)) / 864e5);
+    const isDue = (o, b) => !b.date || ageOf(b.date) >= (o.tempo || 3);
+    const batchName = b => b.date ? `${formatTanggalID(b.date)} (${ageOf(b.date)} hari lalu)` : 'Titipan sebelumnya';
+    function dueLine(o) {
+      const list = batchesOf(o);
+      if (!list.length) return '';
+      const due = list.some(b => isDue(o, b));
+      return `<p class="text-xs ${due ? 'text-rose-400 font-bold' : 'text-zinc-400'}">${due ? 'Waktunya ambil uang. ' : ''}Titip: ${list.map(b => escHtml(batchName(b))).join(', ')}</p>`;
+    }
+    function initBatches(outlet, existing) {
+      const d = activeVisitModal;
+      d.batches = batchesOf(outlet).map(b => ({ date: b.date, qty: { ...b.qty } }));
+      d.settled = d.visitedBefore ? existing.settled ?? d.batches.map(b => b.date) : d.batches.filter(b => isDue(outlet, b)).map(b => b.date);
+      if (!d.visitedBefore && d.batches.length) d.prevStock = sumBatches(d.batches.filter(b => d.settled.includes(b.date)));
+    }
+    function toggleBatch(index) {
+      const d = activeVisitModal, date = d.batches[index].date;
+      d.settled = d.settled.includes(date) ? d.settled.filter(x => x !== date) : [...d.settled, date];
+      d.prevStock = sumBatches(d.batches.filter(b => d.settled.includes(b.date)));
+      appState.items.forEach(i => d.returns[i.id] = Math.min(d.returns[i.id] || 0, d.prevStock[i.id]));
+      d.tendered = 0;
+      renderVisitModal();
+    }
+    function setTempo(value) {
+      findOutlet(activeVisitModal.outletId).tempo = Math.max(1, safeInt(value, 3));
+      saveState(); renderVisitModal();
+    }
+    function batchHtml() {
+      const d = activeVisitModal, o = findOutlet(d.outletId);
+      return `<div class="rounded-2xl border border-zinc-700 p-3 space-y-2 text-xs">
+        <h4 class="text-sm font-bold">Ambil uang untuk kiriman tanggal</h4>
+        ${d.batches.map((b, n) => `<label class="flex gap-2"><input type="checkbox" ${d.settled.includes(b.date) ? 'checked' : ''} onchange="toggleBatch(${n})"><span>${escHtml(batchName(b))}${isDue(o, b) ? ' <b class="text-rose-400">jatuh tempo</b>' : ''}<br><span class="text-zinc-400">${appState.items.filter(i => b.qty[i.id] > 0).map(i => `${escHtml(i.name)} ${Number(b.qty[i.id])}`).join(', ')}</span></span></label>`).join('') || '<p class="text-zinc-400">Belum ada titipan.</p>'}
+        ${d.settled.length ? '' : '<p class="text-amber-300">Antar saja: tidak ada kiriman lama yang ditagih.</p>'}
+        <label class="flex items-center gap-2">Biasanya ambil uang tiap <input type="number" min="1" value="${o.tempo || 3}" onchange="setTempo(this.value)" class="kt-inp" style="width:70px"> hari</label></div>`;
     }
 
     /* ===== ISI BANYAK OUTLET ===== */
