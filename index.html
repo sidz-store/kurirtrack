@@ -1568,7 +1568,7 @@
             </div>
           </div>
 
-          <button class="kt-btn" onclick="routeNext()">Rute 4 outlet berikutnya</button>
+          <button class="kt-btn" onclick="routeNext()">Rute 4 outlet berikutnya</button> <button class="kt-btn" onclick="openBulk()">Isi Banyak Outlet</button>
 
           <!-- Filter Status Pills -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
@@ -1735,7 +1735,7 @@
         returns[item.id] = visitedBefore ? Math.min(prevStock[item.id], Math.max(0, Number(existing.returns?.[item.id] || 0))) : 0;
         newDelivery[item.id] = visitedBefore
           ? Math.max(0, Number(existing.newDelivery?.[item.id] || 0))
-          : Math.max(0, Number(outlet.defaultDelivery?.[item.id] || 0));
+          : Math.max(0, Number(planOf(outlet)[item.id] || 0));
       });
 
       activeVisitModal = {
@@ -3605,6 +3605,58 @@
       return `<div class="glass-card rounded-2xl p-4 mt-5 space-y-2 text-xs"><h3 class="text-sm font-bold">Penjualan ${days.length} hari kerja terakhir</h3>
         <p>Omzet ${formatRp(days.reduce((n, a) => n + (a.totalDueAll || 0), 0))}</p>
         ${rows.map(r => `<div class="flex justify-between gap-2 border-t border-zinc-800 pt-2"><span>${escHtml(r.name)}</span><span>laku ${r.sold}, retur ${r.ret} (${r.sold + r.ret ? Math.round(r.ret * 100 / (r.sold + r.ret)) : 0}%)</span></div>`).join('')}</div>`;
+    }
+
+    /* ===== ISI BANYAK OUTLET ===== */
+    function planOf(o) {
+      return (o.todayPlan?.date === appState.session.date ? o.todayPlan.qty : o.defaultDelivery) || {};
+    }
+    function openBulk() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden'); activeVisitModal = null;
+      root.innerHTML = `<div class="fixed inset-0 bg-black/75 flex items-end sm:items-center justify-center"><form onsubmit="saveBulk(event)" class="bg-[#111114] w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3 text-sm">
+        <div class="flex justify-between"><h3 class="font-bold">Isi banyak outlet</h3><button type="button" class="kt-btn" onclick="closeModal()">Tutup</button></div>
+        <label class="block"><input type="radio" name="mode" value="today" checked> Kiriman hari ini saja</label>
+        <label class="block"><input type="radio" name="mode" value="usual"> Jadikan jatah biasa (dipakai seterusnya)</label>
+        <p class="text-xs text-zinc-400">Jumlah per outlet. Kosong berarti tidak diubah, 0 berarti tidak dikirim.</p>
+        ${appState.items.map(i => `<label class="flex justify-between items-center gap-3"><span>${escHtml(i.name)}</span><input type="number" min="0" inputmode="numeric" data-bulk="${i.id}" class="kt-inp" style="width:90px"></label>`).join('')}
+        <label class="block font-bold border-t border-zinc-800 pt-3"><input type="checkbox" onchange="this.form.querySelectorAll('[name=outlet]').forEach(c => c.checked = this.checked)"> Pilih semua outlet</label>
+        ${appState.outlets.map(o => `<label class="block"><input type="checkbox" name="outlet" value="${o.id}"> ${escHtml(o.name)}${appState.session.visits[o.id]?.visited ? ' <span class="text-xs text-zinc-500">(sudah dikunjungi)</span>' : ''}</label>`).join('')}
+        <label class="block text-xs text-zinc-400">Tambah outlet baru, satu nama per baris<textarea name="baru" rows="3" class="kt-inp mt-1"></textarea></label>
+        <label class="block"><input type="checkbox" name="load"> Hitung ulang muatan dari semua outlet</label>
+        <button class="w-full py-3 rounded-xl bg-white text-black font-bold">Terapkan</button></form></div>`;
+    }
+    function saveBulk(e) {
+      e.preventDefault();
+      const form = e.target, usual = form.mode.value === 'usual', qty = {};
+      form.querySelectorAll('[data-bulk]').forEach(i => { if (i.value !== '') qty[i.dataset.bulk] = safeInt(i.value, 0); });
+      const ids = new Set([...form.querySelectorAll('[name=outlet]:checked')].map(c => c.value));
+      const names = form.baru.value.split('\n').map(n => n.trim()).filter(Boolean);
+      if (!ids.size && !names.length) return showToast('Pilih outlet atau tulis nama outlet baru.', 'warning');
+      if (!Object.keys(qty).length && !names.length) return showToast('Isi minimal satu jumlah jajan.', 'warning');
+      names.forEach(name => {
+        let o = appState.outlets.find(x => x.name.toLowerCase() === name.toLowerCase());
+        if (!o) {
+          const zero = Object.fromEntries(appState.items.map(i => [i.id, 0]));
+          o = { id: uid('out'), name, address: '', notes: '', defaultDelivery: { ...zero }, prevStock: { ...zero } };
+          appState.outlets.push(o);
+        }
+        ids.add(o.id);
+      });
+      let skipped = 0;
+      appState.outlets.filter(o => ids.has(o.id)).forEach(o => {
+        if (usual) { o.defaultDelivery = { ...o.defaultDelivery, ...qty }; delete o.todayPlan; return; }
+        if (appState.session.visits[o.id]?.visited) skipped++;
+        else o.todayPlan = { date: appState.session.date, qty: { ...planOf(o), ...qty } };
+      });
+      if (form.load.checked) appState.items.forEach(i => {
+        appState.session.centralLoad[i.id] = appState.outlets.reduce((n, o) => {
+          const v = appState.session.visits[o.id];
+          return n + Number((v?.visited ? v.newDelivery : planOf(o))?.[i.id] || 0);
+        }, 0);
+      });
+      saveState(); closeModal(); renderAll();
+      showToast(`${ids.size - skipped} outlet diisi${skipped ? `, ${skipped} dilewati karena sudah dikunjungi` : ''}.`, 'success');
     }
 
     /* ===== ALAMAT OTOMATIS (Nominatim) =====
