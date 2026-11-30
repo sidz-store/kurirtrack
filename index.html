@@ -1334,76 +1334,56 @@
         `;
       }
 
+      const n = bulk.ids.size;
+      const step = (id, d, label) => `<button type="button" onclick="stepBulk('${id}', ${d})" class="h-10 w-12 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-bold text-zinc-200">${label}</button>`;
       return `
         <div class="space-y-5">
-          <!-- Header & Tombol Isi Otomatis -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-white tracking-tight">Muatan Pusat Hari Ini</h2>
-              <p class="text-xs text-zinc-400 mt-0.5">Catat jumlah jajan yang diambil dari pusat sebelum berangkat keliling.</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Pilih outlet, isi jumlah jajan per outlet, lalu terapkan. Muatan dihitung sendiri.</p>
             </div>
+            <div class="flex gap-2">
+              <button onclick="fillLoadFromOutletStandards()" class="kt-btn">Hitung muatan dari rencana outlet</button>
+              <button onclick="resetAllCentralLoad()" class="kt-btn">Nolkan</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="load-summary-cards">${buildLoadSummaryCardsHtml(audit)}</div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold">1. Pilih outlet (${n} dipilih)</h3>
             <div class="flex flex-wrap gap-2">
-              <button onclick="openBulk()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold">Isi Banyak Outlet</button>
-              <button onclick="fillLoadFromOutletStandards()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all active:scale-95 flex items-center justify-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span>Isi dari Paket Standar Semua Outlet</span>
-              </button>
-              <button onclick="resetAllCentralLoad()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-semibold transition-all active:scale-95">
-                Nolkan
-              </button>
+              <button type="button" class="kt-btn" onclick="pickAll()">${n === appState.outlets.length && n ? 'Batal pilih' : 'Pilih semua'}</button>
+              ${appState.outlets.map(o => `<button type="button" aria-pressed="${bulk.ids.has(o.id)}" onclick="pickOutlet('${o.id}')" class="kt-btn" ${bulk.ids.has(o.id) ? 'style="background:#fff;color:#000"' : ''}>${bulk.ids.has(o.id) ? '✓ ' : ''}${escHtml(o.name)}${appState.session.visits[o.id]?.visited ? ' (selesai)' : ''}</button>`).join('')}
             </div>
+            <textarea rows="2" class="kt-inp" aria-label="Outlet baru" placeholder="Outlet baru (opsional), satu nama per baris" oninput="bulk.names=this.value">${escHtml(bulk.names)}</textarea>
           </div>
 
-          <!-- Ringkasan Nilai & Barang Balik -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="load-summary-cards">
-            ${buildLoadSummaryCardsHtml(audit)}
-          </div>
-
-          <!-- Daftar Input Muatan per Jajan -->
+          <h3 class="text-sm font-bold">2. Jumlah per outlet</h3>
           <div class="space-y-3">
-            ${audit.itemAudit.map(row => {
-              const isOver = row.remaining < 0;
-              return `
-                <div class="glass-card rounded-2xl p-4 ${isOver ? 'border-rose-500/40' : ''}" id="load-row-${row.itemId}">
-                  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <!-- Info Jajan -->
-                    <div class="flex items-center justify-between lg:w-64 shrink-0">
-                      <div>
-                        <div class="text-sm font-bold text-white">${escHtml(row.name)}</div>
-                        <div class="text-xs text-zinc-400 tabular-nums">${formatRp(row.price)} / pcs</div>
-                      </div>
-                      <div class="lg:hidden text-right">
-                        <div class="text-[11px] text-zinc-400">Nilai Bawaan</div>
-                        <div id="load-val-m-${row.itemId}" class="text-xs font-bold text-zinc-200 tabular-nums">${formatRp(row.loadedValue)}</div>
-                      </div>
-                    </div>
-
-                    <!-- Kontrol Steppers -5, -1, Input, +1, +5 -->
-                    <div class="flex items-center gap-1.5 justify-between sm:justify-start">
-                      <button type="button" onclick="adjustCentralLoad('${row.itemId}', -5)" class="h-10 px-2.5 sm:px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition-all">-5</button>
-                      <button type="button" onclick="adjustCentralLoad('${row.itemId}', -1)" class="h-10 w-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm font-bold text-zinc-200 active:scale-95 transition-all">-1</button>
-                      <input
-                        id="load-input-${row.itemId}"
-                        type="number"
-                        inputmode="numeric"
-                        min="0"
-                        value="${row.loaded}"
-                        oninput="setCentralLoad('${row.itemId}', this.value)"
-                        class="h-10 w-20 text-center rounded-xl bg-[#09090b] border border-zinc-700 focus:border-white text-sm font-bold text-white tabular-nums focus:outline-none"
-                      />
-                      <button type="button" onclick="adjustCentralLoad('${row.itemId}', 1)" class="h-10 w-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm font-bold text-zinc-200 active:scale-95 transition-all">+1</button>
-                      <button type="button" onclick="adjustCentralLoad('${row.itemId}', 5)" class="h-10 px-2.5 sm:px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition-all">+5</button>
-                    </div>
-
-                    <!-- Statistik Real-time per Jajan -->
-                    <div class="grid grid-cols-3 gap-2 lg:w-80 text-center" id="load-stats-${row.itemId}">
-                      ${buildLoadRowStatsHtml(row)}
-                    </div>
+            ${audit.itemAudit.map(row => `
+              <div class="glass-card rounded-2xl p-4 ${row.remaining < 0 ? 'border-rose-500/40' : ''}" id="load-row-${row.itemId}">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div class="lg:w-64"><div class="text-sm font-bold">${escHtml(row.name)}</div>
+                    <div class="text-xs text-zinc-400">${formatRp(row.price)} / pcs, muatan <b id="load-total-${row.itemId}">${row.loaded}</b> pcs, dibagi ke outlet <b>${plannedTotal(row.itemId)}</b> pcs</div></div>
+                  <div class="flex items-center gap-1.5">
+                    ${step(row.itemId, -5, '-5')}${step(row.itemId, -1, '-')}
+                    <input id="bulk-${row.itemId}" type="number" inputmode="numeric" min="0" placeholder="-" aria-label="Jumlah per outlet ${escHtml(row.name)}" value="${bulk.qty[row.itemId] ?? ''}" oninput="setBulk('${row.itemId}', this.value)" class="h-10 w-20 text-center rounded-xl bg-[#09090b] border border-zinc-700 text-sm font-bold text-white" />
+                    ${step(row.itemId, 1, '+')}${step(row.itemId, 5, '+5')}
                   </div>
+                  <div class="grid grid-cols-3 gap-2 lg:w-80 text-center" id="load-stats-${row.itemId}">${buildLoadRowStatsHtml(row)}</div>
                 </div>
-              `;
-            }).join('')}
+              </div>`).join('')}
           </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-3 text-sm">
+            <label class="block"><input type="checkbox" ${bulk.usual ? 'checked' : ''} onchange="bulk.usual=this.checked"> Jadikan jatah biasa (dipakai seterusnya)</label>
+            <button type="button" onclick="applyBulk()" class="w-full py-3 rounded-xl bg-white text-black font-bold">3. Isi ke outlet terpilih</button>
+          </div>
+
+          <details class="glass-card rounded-2xl p-4 text-sm"><summary class="font-bold">Ubah total muatan manual</summary>
+            ${audit.itemAudit.map(row => `<label class="flex justify-between items-center gap-3 mt-2"><span>${escHtml(row.name)}</span><input type="number" min="0" inputmode="numeric" value="${row.loaded}" oninput="setCentralLoad('${row.itemId}', this.value)" class="kt-inp" style="width:100px"></label>`).join('')}
+          </details>
         </div>
       `;
     }
@@ -1478,6 +1458,8 @@
 
       const row = audit.itemAudit.find(x => x.itemId === itemId);
       if (row) {
+        const total = document.getElementById(`load-total-${itemId}`);
+        if (total) total.textContent = row.loaded;
         const statsEl = document.getElementById(`load-stats-${itemId}`);
         if (statsEl) statsEl.innerHTML = buildLoadRowStatsHtml(row);
 
@@ -1498,7 +1480,7 @@
       appState.items.forEach(item => { totals[item.id] = 0; });
       appState.outlets.forEach(o => {
         appState.items.forEach(item => {
-          totals[item.id] += Math.max(0, Number(o.defaultDelivery?.[item.id] || 0));
+          totals[item.id] += Math.max(0, Number(plannedOf(o)[item.id] || 0));
         });
       });
       appState.session.centralLoad = totals;
@@ -1685,12 +1667,14 @@
                 <div class="font-bold text-white tabular-nums mt-0.5">${formatRp(m.visited ? m.totalDue : m.prevValueTotal)}</div>
               </div>
               <div class="text-right">
-                <div class="text-[10px] text-zinc-400">${m.visited ? 'Kirim Baru' : 'Status'}</div>
+                <div class="text-[10px] text-zinc-400">${m.visited ? 'Kirim Baru' : 'Rencana Kirim'}</div>
                 <div class="font-bold tabular-nums mt-0.5 ${m.visited ? 'text-zinc-200' : 'text-amber-400'}">
-                  ${m.visited ? `${formatNum(m.newDeliveryQtyTotal)} pcs` : 'Tap Input'}
+                  ${formatNum(m.visited ? m.newDeliveryQtyTotal : appState.items.reduce((n, i) => n + Number(planOf(outlet)[i.id] || 0), 0))} pcs
                 </div>
               </div>
             </div>
+
+            ${m.visited ? '' : planLine(outlet)}
 
             ${m.visited ? `
               <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-0.5">
@@ -1820,7 +1804,7 @@
                       ${d.editPrevStock ? 'Selesai Ubah Titipan' : 'Ubah Titipan Lalu'}
                     </button>
                     <button type="button" onclick="fillVisitStandardDelivery()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition-all active:scale-95">
-                      Kirim Seperti Biasa
+                      Isi Sesuai Rencana
                     </button>
                     <button type="button" onclick="saveAsUsual()" class="kt-btn">Jadikan Jatah Biasa</button>
                     <button type="button" onclick="suggestDelivery()" class="kt-btn">Saran dari Penjualan</button>
@@ -2205,13 +2189,13 @@
       const outlet = appState.outlets.find(o => o.id === activeVisitModal.outletId);
       if (!outlet) return;
       appState.items.forEach(item => {
-        const std = Math.max(0, Number(outlet.defaultDelivery?.[item.id] || 0));
+        const std = Math.max(0, Number(planOf(outlet)[item.id] || 0));
         activeVisitModal.newDelivery[item.id] = std;
         const inp = document.getElementById(`vm-new-${item.id}`);
         if (inp) inp.value = std;
         refreshVisitModalMetrics(item.id);
       });
-      showToast('Kirim baru diisi sesuai jatah standar outlet.', 'info');
+      showToast('Kirim baru diisi sesuai rencana hari ini.', 'info');
     }
 
     function setVisitPaymentMethod(method) {
@@ -3609,32 +3593,36 @@
     }
 
     /* ===== ISI BANYAK OUTLET ===== */
+    // Satu sumber angka: kunjungan tersimpan, kalau belum ada pakai rencana hari ini
+    function plannedOf(o) {
+      const v = appState.session.visits[o.id];
+      return (v?.visited ? v.newDelivery : planOf(o)) || {};
+    }
+    const plannedTotal = item => appState.outlets.reduce((n, o) => n + Number(plannedOf(o)[item] || 0), 0);
+    function planLine(o) {
+      const text = appState.items.filter(i => planOf(o)[i.id] > 0).map(i => `${i.name} ${Number(planOf(o)[i.id])}`).join(', ');
+      return `<p class="text-xs text-amber-300">${escHtml(text || 'Belum ada rencana kirim')}</p>`;
+    }
     function planOf(o) {
       return (o.todayPlan?.date === appState.session.date ? o.todayPlan.qty : o.defaultDelivery) || {};
     }
-    function openBulk() {
-      const root = document.getElementById('modal-root');
-      root.classList.remove('hidden'); activeVisitModal = null;
-      root.innerHTML = `<div class="fixed inset-0 bg-black/75 flex items-end sm:items-center justify-center"><form onsubmit="saveBulk(event)" class="bg-[#111114] w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3 text-sm">
-        <div class="flex justify-between"><h3 class="font-bold">Isi banyak outlet</h3><button type="button" class="kt-btn" onclick="closeModal()">Tutup</button></div>
-        <label class="block"><input type="radio" name="mode" value="today" checked> Kiriman hari ini saja</label>
-        <label class="block"><input type="radio" name="mode" value="usual"> Jadikan jatah biasa (dipakai seterusnya)</label>
-        <p class="text-xs text-zinc-400">Jumlah per outlet. Kosong berarti tidak diubah, 0 berarti tidak dikirim.</p>
-        ${appState.items.map(i => `<label class="flex justify-between items-center gap-3"><span>${escHtml(i.name)}</span><input type="number" min="0" inputmode="numeric" data-bulk="${i.id}" class="kt-inp" style="width:90px"></label>`).join('')}
-        <label class="block font-bold border-t border-zinc-800 pt-3"><input type="checkbox" onchange="this.form.querySelectorAll('[name=outlet]').forEach(c => c.checked = this.checked)"> Pilih semua outlet</label>
-        ${appState.outlets.map(o => `<label class="block"><input type="checkbox" name="outlet" value="${o.id}"> ${escHtml(o.name)}${appState.session.visits[o.id]?.visited ? ' <span class="text-xs text-zinc-500">(sudah dikunjungi)</span>' : ''}</label>`).join('')}
-        <label class="block text-xs text-zinc-400">Tambah outlet baru, satu nama per baris<textarea name="baru" rows="3" class="kt-inp mt-1"></textarea></label>
-        <label class="block"><input type="checkbox" name="load" checked> Hitung ulang muatan dari semua outlet</label>
-        <button class="w-full py-3 rounded-xl bg-white text-black font-bold">Terapkan</button></form></div>`;
+    const bulk = { ids: new Set(), qty: {}, usual: false, names: '' };
+    function pickOutlet(id) { bulk.ids.has(id) ? bulk.ids.delete(id) : bulk.ids.add(id); renderAll(); }
+    function pickAll() {
+      bulk.ids = new Set(bulk.ids.size === appState.outlets.length ? [] : appState.outlets.map(o => o.id));
+      renderAll();
     }
-    function saveBulk(e) {
-      e.preventDefault();
-      const form = e.target, usual = form.mode.value === 'usual', qty = {};
-      form.querySelectorAll('[data-bulk]').forEach(i => { if (i.value !== '') qty[i.dataset.bulk] = safeInt(i.value, 0); });
-      const ids = new Set([...form.querySelectorAll('[name=outlet]:checked')].map(c => c.value));
-      const names = form.baru.value.split('\n').map(n => n.trim()).filter(Boolean);
-      if (!ids.size && !names.length) return showToast('Pilih outlet atau tulis nama outlet baru.', 'warning');
-      if (!Object.keys(qty).length && !names.length) return showToast('Isi minimal satu jumlah jajan.', 'warning');
+    function setBulk(id, value) { if (value === '') delete bulk.qty[id]; else bulk.qty[id] = safeInt(value, 0); }
+    function stepBulk(id, delta) {
+      bulk.qty[id] = Math.max(0, (bulk.qty[id] || 0) + delta);
+      document.getElementById('bulk-' + id).value = bulk.qty[id];
+    }
+    function applyBulk() {
+      const qty = { ...bulk.qty };
+      const ids = new Set([...bulk.ids].filter(id => findOutlet(id)));
+      const names = bulk.names.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!ids.size && !names.length) return showToast('Pilih outlet dulu.', 'warning');
+      if (!Object.keys(qty).length) return showToast('Isi minimal satu jumlah jajan.', 'warning');
       names.forEach(name => {
         let o = appState.outlets.find(x => x.name.toLowerCase() === name.toLowerCase());
         if (!o) {
@@ -3646,17 +3634,17 @@
       });
       let skipped = 0;
       appState.outlets.filter(o => ids.has(o.id)).forEach(o => {
-        if (usual) { o.defaultDelivery = { ...o.defaultDelivery, ...qty }; delete o.todayPlan; return; }
-        if (appState.session.visits[o.id]?.visited) skipped++;
+        const done = appState.session.visits[o.id]?.visited;
+        if (bulk.usual) { o.defaultDelivery = { ...o.defaultDelivery, ...qty }; delete o.todayPlan; }
+        else if (done) skipped++;
         else o.todayPlan = { date: appState.session.date, qty: { ...planOf(o), ...qty } };
       });
-      if (form.load.checked) appState.items.forEach(i => {
-        appState.session.centralLoad[i.id] = appState.outlets.reduce((n, o) => {
-          const v = appState.session.visits[o.id];
-          return n + Number((v?.visited ? v.newDelivery : planOf(o))?.[i.id] || 0);
-        }, 0);
+      // muatan hanya dihitung ulang untuk jajan yang diisi
+      Object.keys(qty).forEach(item => {
+        appState.session.centralLoad[item] = plannedTotal(item);
       });
-      saveState(); closeModal(); renderAll();
+      Object.assign(bulk, { ids: new Set(), qty: {}, usual: false, names: '' });
+      saveState(); renderAll();
       showToast(`${ids.size - skipped} outlet diisi${skipped ? `, ${skipped} dilewati karena sudah dikunjungi` : ''}.`, 'success');
     }
 
