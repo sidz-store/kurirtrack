@@ -1343,6 +1343,7 @@
               <p class="text-xs text-zinc-400 mt-0.5">Catat jumlah jajan yang diambil dari pusat sebelum berangkat keliling.</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="openBulk()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold">Isi Banyak Outlet</button>
               <button onclick="fillLoadFromOutletStandards()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all active:scale-95 flex items-center justify-center gap-2">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                 <span>Isi dari Paket Standar Semua Outlet</span>
@@ -1568,7 +1569,7 @@
             </div>
           </div>
 
-          <button class="kt-btn" onclick="routeNext()">Rute 4 outlet berikutnya</button> <button class="kt-btn" onclick="openBulk()">Isi Banyak Outlet</button>
+          <button class="kt-btn" onclick="routeNext()">Rute 4 outlet berikutnya</button>
 
           <!-- Filter Status Pills -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
@@ -3623,7 +3624,7 @@
         <label class="block font-bold border-t border-zinc-800 pt-3"><input type="checkbox" onchange="this.form.querySelectorAll('[name=outlet]').forEach(c => c.checked = this.checked)"> Pilih semua outlet</label>
         ${appState.outlets.map(o => `<label class="block"><input type="checkbox" name="outlet" value="${o.id}"> ${escHtml(o.name)}${appState.session.visits[o.id]?.visited ? ' <span class="text-xs text-zinc-500">(sudah dikunjungi)</span>' : ''}</label>`).join('')}
         <label class="block text-xs text-zinc-400">Tambah outlet baru, satu nama per baris<textarea name="baru" rows="3" class="kt-inp mt-1"></textarea></label>
-        <label class="block"><input type="checkbox" name="load"> Hitung ulang muatan dari semua outlet</label>
+        <label class="block"><input type="checkbox" name="load" checked> Hitung ulang muatan dari semua outlet</label>
         <button class="w-full py-3 rounded-xl bg-white text-black font-bold">Terapkan</button></form></div>`;
     }
     function saveBulk(e) {
