@@ -409,17 +409,35 @@
        ========================================================================= */
     let appState = loadState();
 
+    /** Data asli dari backup, dipakai saat HP belum punya data */
+    function dataAwal() {
+      return {"version":1,"items":[{"id":"itm_mx2090he_de34p","name":"Coklat","price":30000},{"id":"itm_mx20a7m4_8rkmg","name":"Keju","price":30000},{"id":"itm_mx20arwu_brhe3","name":"Abon Gulung Ori","price":27000},{"id":"itm_mx20bh1x_kkxzm","name":"Abon Gulung Pedas","price":27000},{"id":"itm_mx20bslq_htwp1","name":"Abon Gulung Ayam","price":27000}],"outlets":[{"id":"out_mx20epxr_k8can","name":"Lakus Srengat","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}},{"id":"out_mx20f44m_d6v3z","name":"Lakus Stadion","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}},{"id":"out_mx20fbvg_3fp7u","name":"Bampia Stadion","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}},{"id":"out_mx20ftco_peau4","name":"Lakus Tanjung","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}},{"id":"out_mx20g6ld_dp6uf","name":"Bampia Sambi","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}},{"id":"out_mx20gdqq_8l0rf","name":"Lakus St","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}},{"id":"out_mx20houf_tg022","name":"Bampia Cempaka","address":"","notes":"","defaultDelivery":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0},"prevStock":{"itm_mx2090he_de34p":0,"itm_mx20a7m4_8rkmg":0,"itm_mx20arwu_brhe3":0,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":0}}],"session":{"date":"2026-11-29","centralLoad":{"itm_mx2090he_de34p":2,"itm_mx20a7m4_8rkmg":2,"itm_mx20arwu_brhe3":4,"itm_mx20bh1x_kkxzm":0,"itm_mx20bslq_htwp1":2},"visits":{},"muatanPhotoIds":[],"auditPhotoIds":[],"outletPhotos":{},"walletAudit":{"physicalCash":0,"physicalCashSet":false,"opsCost":0,"opsNote":""}},"history":[]};
+    }
+
+    /** True jika data tersimpan masih data contoh bawaan */
+    function masihContoh(data) {
+      const contoh = createSampleData();
+      const sama = key => data[key].length > 0 && data[key].every(x => contoh[key].some(c => c.id === x.id && c.name === x.name));
+      return sama('items') && sama('outlets');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          const sample = createSampleData();
+          const sample = dataAwal();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
           return sample;
         }
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.items) || !Array.isArray(parsed.outlets) || !parsed.session) {
           throw new Error('Struktur data tidak valid');
+        }
+        if (masihContoh(parsed)) {
+          localStorage.setItem(STORAGE_KEY + '_lama', raw);
+          const asli = dataAwal();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(asli));
+          return asli;
         }
         // Pastikan field opsional selalu ada
         parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
@@ -765,7 +783,7 @@
 
       const container = document.getElementById('app-content');
       if (activeTab === 'audit') {
-        container.innerHTML = renderAuditTab(audit);
+        container.innerHTML = renderAuditTab(audit) + statsHtml(audit);
       } else if (activeTab === 'load') {
         container.innerHTML = renderLoadTab(audit);
       } else if (activeTab === 'outlets') {
@@ -1550,6 +1568,8 @@
             </div>
           </div>
 
+          <button class="kt-btn" onclick="routeNext()">Rute 4 outlet berikutnya</button>
+
           <!-- Filter Status Pills -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
             ${renderFilterPill('all', `Semua (${counts.all})`)}
@@ -1649,7 +1669,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-base font-bold text-white truncate">${escHtml(m.outletName)}</h3>
-                <p class="text-xs text-zinc-400 truncate mt-0.5">${escHtml(outlet?.address || 'Alamat belum diisi')}</p>
+                <p class="text-xs text-zinc-400 truncate mt-0.5">${escHtml(outlet?.address || 'Alamat belum diisi')}</p>${debtHtml(m.outletId)}
               </div>
               <div class="shrink-0 flex items-center gap-1.5">${badge}${mapsBtn(outlet)}</div>
             </div>
@@ -1730,7 +1750,8 @@
         transferPaid: visitedBefore ? Math.max(0, Number(existing.transferPaid || 0)) : 0,
         note: visitedBefore ? (existing.note || '') : '',
         tendered: existing?.tendered || 0,
-        owe: Boolean(existing?.owe)
+        owe: Boolean(existing?.owe),
+        photo: existing?.photo || ''
       };
 
       renderVisitModal();
@@ -1775,9 +1796,9 @@
               <div class="min-w-0">
                 <h3 class="text-base sm:text-lg font-bold text-white truncate">${escHtml(outlet.name)}</h3>
                 <p class="text-xs text-zinc-400 truncate">${escHtml(outlet.address || 'Input Kunjungan Outlet')}</p>
-                <p class="text-[11px] text-zinc-500">Pengantar: ${escHtml(outlet.courier || appState.courier || 'belum diisi')}</p>
+                <p class="text-[11px] text-zinc-500">Pengantar: ${escHtml(outlet.courier || appState.courier || 'belum diisi')}</p>${debtHtml(outlet.id)}
               </div>
-              <div class="flex gap-1.5 ml-auto">${mapsBtn(outlet)}${d.visitedBefore ? `<button type="button" class="kt-btn" onclick="printNota('${outlet.id}')">Nota PDF</button>` : ''}</div>
+              <div class="flex flex-wrap justify-end gap-1.5 ml-auto">${mapsBtn(outlet)}${d.visitedBefore ? `<button type="button" class="kt-btn" onclick="printNota('${outlet.id}')">Nota PDF</button><button type="button" class="kt-btn" onclick="waNota('${outlet.id}')">Nota WA</button>` : ''}</div>
               <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-300 shrink-0">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
@@ -1801,6 +1822,7 @@
                       Kirim Seperti Biasa
                     </button>
                     <button type="button" onclick="saveAsUsual()" class="kt-btn">Jadikan Jatah Biasa</button>
+                    <button type="button" onclick="suggestDelivery()" class="kt-btn">Saran dari Penjualan</button>
                     <button type="button" onclick="activeVisitModal.showAll=!activeVisitModal.showAll; renderVisitModal()" class="kt-btn">${d.showAll ? 'Jajan Outlet Ini' : 'Semua Jajan'}</button>
                   </div>
                 </div>
@@ -2002,6 +2024,11 @@
                 <!-- Indikator Selisih Outlet Live -->
                 <div id="vm-diff-banner">
                   ${buildVisitDiffBannerHtml(totals)}
+                </div>
+
+                <div class="space-y-2">
+                  <label class="kt-btn">Foto bukti<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPhoto(this)"></label>
+                  ${d.photo ? `<img src="${escHtml(d.photo)}" alt="Foto bukti kunjungan" class="max-h-48 rounded-xl"><button type="button" class="kt-btn" onclick="activeVisitModal.photo=''; renderVisitModal()">Hapus foto</button>` : ''}
                 </div>
 
                 <!-- Catatan Kunjungan -->
@@ -2244,13 +2271,16 @@
         transferPaid,
         note: (d.note || '').trim(),
         tendered: d.paymentMethod === 'transfer' ? 0 : d.tendered,
-        owe: d.owe
+        owe: d.owe,
+        photo: d.photo
       };
 
+      const pinned = !d.visitedBefore && !outlet.loc && gpsWatch !== null && gpsPos && gpsInfo?.acc <= 30;
+      if (pinned) outlet.loc = `${gpsPos[0].toFixed(6)}, ${gpsPos[1].toFixed(6)}`;
       saveState();
       closeModal();
       renderAll();
-      showToast(`Kunjungan ${outlet.name} tersimpan.`, 'success');
+      showToast(`Kunjungan ${outlet.name} tersimpan${pinned ? ', lokasinya juga' : ''}.`, 'success');
     }
 
     function resetSingleVisit(outletId) {
@@ -2825,7 +2855,7 @@
                 <li>Data tanggal <strong class="text-white">${escHtml(formatTanggalID(appState.session.date))}</strong> akan diarsipkan ke menu <strong>Riwayat</strong>.</li>
                 <li><strong class="text-emerald-400">Kirim Baru</strong> hari ini pada ${audit.visitedCount} outlet selesai otomatis menjadi <strong class="text-white">Titipan Lalu</strong> untuk kunjungan besok.</li>
                 <li>Outlet yang belum dikunjungi hari ini (${audit.pendingCount} outlet) tetap mempertahankan stok Titipan Lalu-nya.</li>
-                <li>Muatan pusat, pembayaran, dan cek dompet akan direset ke 0.</li>
+                <li>Muatan pusat diisi sesuai jatah biasa; pembayaran dan cek dompet direset ke 0.</li>
               </ul>
             </div>
 
@@ -2851,9 +2881,9 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function executeNewDaySession(e) {
-      e.preventDefault();
-      const nextDate = document.getElementById('new-day-date-inp').value || addDaysISO(appState.session.date, 1);
+    function executeNewDaySession(e, autoDate) {
+      e?.preventDefault();
+      const nextDate = autoDate || document.getElementById('new-day-date-inp').value || addDaysISO(appState.session.date, 1);
       const currentAudit = computeFullAudit(appState);
 
       // 1. Arsipkan sesi saat ini ke Riwayat
@@ -2893,6 +2923,8 @@
           opsNote: ''
         }
       };
+
+      if (Object.values(usualLoad()).some(Boolean)) appState.session.centralLoad = usualLoad();
 
       saveState();
       closeModal();
@@ -3327,6 +3359,7 @@
           if (c && !t.arrivals[o.id] && meters(c, gpsPos) <= 75) {
             t.arrivals[o.id] = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             showToast(`Kamu sudah dekat ${o.name}.`, 'success');
+            if (document.getElementById('modal-root').classList.contains('hidden') && !appState.session.visits[o.id]?.visited) openVisitModal(o.id);
           }
         });
         saveState();
@@ -3380,11 +3413,12 @@
 
     /* ===== PANTAU LIVE (Firebase) ===== */
     const FB_KEY = 'kurirtrack_firebase';
+    const FB_CONFIG_BAWAAN = null; // isi di sini supaya tidak perlu tempel di tiap HP
     let fbUser = null, fbReady = false, isAdmin = false, couriers = {}, offset = 0;
     let adminMap = null, markers = {}, fitted = false, lastSent = 0, liveStatus = 'Belum login di tab Pantau, owner tidak bisa melihat.';
     function setStatus(t) { liveStatus = t; document.querySelectorAll('.live-status').forEach(e => e.textContent = t); }
     function startFirebase() {
-      let cfg; try { cfg = JSON.parse(localStorage.getItem(FB_KEY)); } catch (e) {}
+      let cfg = FB_CONFIG_BAWAAN; if (!cfg) try { cfg = JSON.parse(localStorage.getItem(FB_KEY)); } catch (e) {}
       if (!cfg || !window.firebase?.database) return;
       try {
         firebase.initializeApp(cfg); fbReady = true;
@@ -3395,8 +3429,8 @@
           setStatus(u ? 'Siap. Tekan Mulai live agar owner bisa melihat.' : 'Belum login di tab Pantau, owner tidak bisa melihat.');
           if (u) firebase.database().ref('lokasi').on('value', s => {
             const first = !isAdmin; isAdmin = true; couriers = s.val() || {};
-            if (activeTab === 'pantau') first ? renderAll() : drawAdmin();
-          }, () => {});
+            if (first) { if (gpsWatch !== null) toggleGps(); activeTab = 'pantau'; renderAll(); } else drawAdmin();
+          }, () => autoLive());
           if (activeTab === 'pantau') renderAll();
         });
       } catch (e) { setStatus('Pengaturan Firebase salah.'); }
@@ -3422,7 +3456,7 @@
       const a = computeFullAudit(appState);
       myRef().onDisconnect().update({ active: false });
       myRef().set({ name: appState.courier || fbUser.email, lat: gpsPos[0], lng: gpsPos[1], acc: gpsInfo.acc, speed: gpsInfo.speed || 0,
-        km: (appState.session.track?.distance || 0) / 1000, done: a.visitedCount, total: a.outletsCount, active: true, t: firebase.database.ServerValue.TIMESTAMP })
+        km: (appState.session.track?.distance || 0) / 1000, done: a.visitedCount, total: a.outletsCount, omzet: a.totalDueAll, setor: a.totalSetorPusat, minus: a.underpaidOutlets.length, active: true, t: firebase.database.ServerValue.TIMESTAMP })
         .then(() => { if (gpsWatch !== null) setStatus('Terkirim ke owner ' + new Date().toLocaleTimeString('id-ID')); })
         .catch(() => setStatus('Ditolak server. Cek aturan database dan daftar kurir.'));
     }
@@ -3457,7 +3491,7 @@
       else if (!fbUser) body = `<form onsubmit="loginPantau(event)" class="space-y-2"><input name="email" type="email" required placeholder="Email" class="kt-inp"><input name="password" type="password" required placeholder="Kata sandi" class="kt-inp"><button class="kt-btn">Masuk</button></form><button class="kt-btn" onclick="resetConfig()">Ganti pengaturan Firebase</button>`;
       else body = `<div class="flex justify-between items-center gap-2 text-xs"><span>${escHtml(fbUser.email)} (${isAdmin ? 'owner/admin' : 'kurir'})</span><button class="kt-btn" onclick="logoutPantau()">Keluar</button></div>` + (isAdmin
         ? `<div id="admin-map" style="height:380px;border-radius:14px;isolation:isolate"></div><div id="admin-list" class="space-y-2"></div>`
-        : `<p class="text-xs live-status">${escHtml(liveStatus)}</p><button class="kt-btn" onclick="openGps()">Buka live location</button><p class="text-xs text-zinc-400">Selama live, owner melihat posisi, jarak, dan jumlah outlet yang selesai.</p>`);
+        : `<p class="text-xs live-status">${escHtml(liveStatus)}</p><button class="kt-btn" onclick="openGps()">Buka live location</button><p class="text-xs text-zinc-400">Selama live, owner melihat posisi, jarak, outlet yang selesai, omzet, setoran, dan jumlah outlet minus.</p>`);
       return `<div class="space-y-3"><h2 class="text-lg font-bold">Pantau kurir</h2>${body}${guide}</div>`;
     }
     function initPantau() {
@@ -3479,17 +3513,110 @@
         const label = `${c.name}: ${on ? 'LIVE' : 'tidak live, terakhir ' + (age < 60 ? age + ' detik' : Math.round(age / 60) + ' menit') + ' lalu'}`;
         if (!markers[id]) markers[id] = L.circleMarker([c.lat, c.lng], { radius: 10 }).addTo(adminMap).bindTooltip('');
         markers[id].setLatLng([c.lat, c.lng]).setStyle({ color: on ? '#2563eb' : '#71717a', fillOpacity: 0.8 }).setTooltipContent(escHtml(label));
-        return `<div class="glass-card rounded-xl p-3 flex justify-between gap-2 text-xs"><span><b class="${on ? 'text-emerald-400' : 'text-zinc-400'}">${escHtml(label)}</b><br>${Number(c.done)}/${Number(c.total)} outlet, ${Number(c.km).toFixed(2)} km, ${Math.round(c.speed * 3.6)} km/jam</span><a class="kt-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(c.lat)},${Number(c.lng)}">Maps</a></div>`;
+        return `<div class="glass-card rounded-xl p-3 flex justify-between gap-2 text-xs"><span><b class="${on ? 'text-emerald-400' : 'text-zinc-400'}">${escHtml(label)}</b><br>${Number(c.done)}/${Number(c.total)} outlet, ${Number(c.km).toFixed(2)} km, ${Math.round(c.speed * 3.6)} km/jam<br>Omzet ${formatRp(c.omzet)}, setor ${formatRp(c.setor)}, ${Number(c.minus || 0)} outlet minus</span><a class="kt-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(c.lat)},${Number(c.lng)}">Maps</a></div>`;
       }).join('') || '<p class="text-xs text-zinc-400">Belum ada kurir yang mengirim lokasi.</p>';
       if (!fitted && all.length) { adminMap.fitBounds(all.map(([, c]) => [c.lat, c.lng]), { maxZoom: 16 }); fitted = true; }
     }
     startFirebase();
+
+    /* ===== FITUR LAPANGAN ===== */
+    const pastVisits = id => appState.history.map(h => h.audit?.outletMetrics?.find(m => m.outletId === id)).filter(m => m?.visited);
+    function debtOf(id) {
+      let debt = pastVisits(id).reduce((n, m) => n - m.diff, 0);
+      const v = appState.session.visits[id];
+      if (v?.visited) debt -= computeOutletMetrics(findOutlet(id), v).diff;
+      return debt;
+    }
+    function debtHtml(id) {
+      const d = debtOf(id);
+      if (!d) return '';
+      return `<p class="text-[11px] font-bold ${d > 0 ? 'text-rose-400' : 'text-sky-400'}">${d > 0 ? 'Utang outlet' : 'Kelebihan bayar outlet'} ${formatRp(Math.abs(d))}</p>`;
+    }
+    function waNota(id) {
+      const o = findOutlet(id), v = appState.session.visits[id]; if (!v) return;
+      const m = computeOutletMetrics(o, v), debt = debtOf(id);
+      const lines = [`*Nota ${o.name}*`, formatTanggalID(appState.session.date),
+        ...m.perItem.filter(r => r.prev || r.sent).map(r => `${r.name}: laku ${r.sold}, retur ${r.ret}, kirim ${r.sent} = ${formatRp(r.subtotal)}`),
+        `Tagihan: ${formatRp(m.totalDue)}`, `Dibayar: ${formatRp(m.totalPaid)}`];
+      if (debt) lines.push(`${debt > 0 ? 'Total utang' : 'Kelebihan bayar'}: ${formatRp(Math.abs(debt))}`);
+      window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    }
+    function suggestDelivery() {
+      const past = pastVisits(activeVisitModal.outletId).slice(0, 5);
+      if (!past.length) return showToast('Belum ada riwayat penjualan outlet ini.', 'info');
+      appState.items.forEach(i => {
+        const sold = past.reduce((n, m) => n + (m.perItem.find(r => r.itemId === i.id)?.sold || 0), 0);
+        activeVisitModal.newDelivery[i.id] = Math.ceil(sold / past.length);
+      });
+      renderVisitModal();
+      showToast(`Saran dari rata-rata ${past.length} kunjungan terakhir.`, 'success');
+    }
+    function addPhoto(input) {
+      const file = input.files?.[0]; if (!file) return;
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        if (!activeVisitModal) return;
+        const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = img.width * k; c.height = img.height * k;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        activeVisitModal.photo = c.toDataURL('image/jpeg', 0.6);
+        renderVisitModal();
+      };
+      img.onerror = () => showToast('Foto tidak bisa dibaca.', 'error');
+      img.src = url;
+    }
+    function routeNext() {
+      let rest = appState.outlets.filter(o => !appState.session.visits[o.id]?.visited);
+      if (!rest.length) return showToast('Semua outlet sudah dikunjungi.', 'success');
+      let from = gpsPos; const stops = [];
+      while (rest.length && stops.length < 4) {
+        const dist = o => from && coordsOf(o) ? meters(from, coordsOf(o)) : 1e12;
+        const next = rest.reduce((a, b) => dist(b) < dist(a) ? b : a);
+        stops.push(coordsOf(next)?.join(',') || `${next.name} ${next.address || ''}`);
+        from = coordsOf(next) || from; rest = rest.filter(o => o !== next);
+      }
+      const end = stops.pop();
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(end)}&waypoints=${encodeURIComponent(stops.join('|'))}`, '_blank');
+    }
+    function statsHtml(audit) {
+      const days = [audit, ...appState.history.slice(0, 6).map(h => h.audit)];
+      const rows = appState.items.map(i => {
+        let sold = 0, ret = 0;
+        days.forEach(a => { const r = a.itemAudit?.find(x => x.itemId === i.id); if (r) { sold += r.sold; ret += r.ret; } });
+        return { name: i.name, sold, ret };
+      }).sort((a, b) => b.sold - a.sold);
+      return `<div class="glass-card rounded-2xl p-4 mt-5 space-y-2 text-xs"><h3 class="text-sm font-bold">Penjualan ${days.length} hari kerja terakhir</h3>
+        <p>Omzet ${formatRp(days.reduce((n, a) => n + (a.totalDueAll || 0), 0))}</p>
+        ${rows.map(r => `<div class="flex justify-between gap-2 border-t border-zinc-800 pt-2"><span>${escHtml(r.name)}</span><span>laku ${r.sold}, retur ${r.ret} (${r.sold + r.ret ? Math.round(r.ret * 100 / (r.sold + r.ret)) : 0}%)</span></div>`).join('')}</div>`;
+    }
+
+    /* ===== OTOMATIS ===== */
+    function usualLoad() {
+      const load = {};
+      appState.items.forEach(i => load[i.id] = appState.outlets.reduce((n, o) => n + Number(o.defaultDelivery?.[i.id] || 0), 0));
+      return load;
+    }
+    function autoLive() {
+      if (gpsWatch !== null || !navigator.geolocation) return;
+      toggleGps();
+      showToast('Live location menyala otomatis. Owner bisa melihat posisimu.', 'info');
+    }
+    function autoNewDay() {
+      const today = getTodayISO(), s = appState.session;
+      if (!(s.date < today) || !document.getElementById('modal-root').classList.contains('hidden')) return;
+      if (Object.values(s.visits).some(v => v.visited)) return executeNewDaySession(null, today);
+      s.date = today; delete s.track; if (Object.values(usualLoad()).some(Boolean)) s.centralLoad = usualLoad();
+      saveState(); renderAll();
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoNewDay(); });
 
     /* =========================================================================
        14. INISIALISASI APLIKASI
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      autoNewDay();
     });
   </script>
 </body>
