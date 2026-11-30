@@ -2888,7 +2888,7 @@
 
       // 1. Arsipkan sesi saat ini ke Riwayat
       appState.history.unshift({
-        id: uid('hist'),
+        id: 'hist_' + appState.session.date,
         date: appState.session.date,
         archivedAt: new Date().toISOString(),
         audit: currentAudit
@@ -3425,7 +3425,7 @@
         firebase.database().ref('.info/serverTimeOffset').on('value', s => offset = s.val() || 0);
         firebase.auth().onAuthStateChanged(u => {
           firebase.database().ref('lokasi').off();
-          fbUser = u; isAdmin = false; couriers = {};
+          fbUser = u; isAdmin = false; couriers = {}; startSync(u);
           setStatus(u ? 'Siap. Tekan Mulai live agar owner bisa melihat.' : 'Belum login di tab Pantau, owner tidak bisa melihat.');
           if (u) firebase.database().ref('lokasi').on('value', s => {
             const first = !isAdmin; isAdmin = true; couriers = s.val() || {};
@@ -3473,6 +3473,10 @@
     const RULES = `{
   "rules": {
     "admin": { "$uid": { ".read": "auth != null && auth.uid === $uid" } },
+    "bersama": {
+      ".read": "auth != null && (root.child('admin').child(auth.uid).val() === true || root.child('kurir').child(auth.uid).val() === true)",
+      ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || root.child('kurir').child(auth.uid).val() === true)"
+    },
     "lokasi": {
       ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
       "$uid": {
@@ -3591,6 +3595,106 @@
         ${rows.map(r => `<div class="flex justify-between gap-2 border-t border-zinc-800 pt-2"><span>${escHtml(r.name)}</span><span>laku ${r.sold}, retur ${r.ret} (${r.sold + r.ret ? Math.round(r.ret * 100 / (r.sold + r.ret)) : 0}%)</span></div>`).join('')}</div>`;
     }
 
+    /* ===== SINKRON DATA BERSAMA ===== */
+    const SYNC_KEY = 'kurirtrack_sinkron', PEND_KEY = 'kurirtrack_antrean', J = JSON.stringify;
+    let synced = false, shared = null, latest = {}, pending = JSON.parse(localStorage.getItem(PEND_KEY) || '{}');
+    // Tiap potongan data disimpan terpisah agar perubahan dari dua HP tidak saling menimpa
+    function toUnits(s) {
+      const u = { date: J(s.session.date), courier: J(s.courier || '') };
+      s.items.forEach((x, n) => u['i~' + x.id] = J({ ...x, _n: n }));
+      s.outlets.forEach(({ prevStock, ...o }, n) => { u['o~' + o.id] = J({ ...o, _n: n }); u['p~' + o.id] = J(prevStock || {}); });
+      Object.entries(s.session.centralLoad).forEach(([k, v]) => u['l~' + k] = J(v));
+      Object.entries(s.session.visits).forEach(([k, { photo, ...v }]) => u['v~' + k] = J(v));
+      Object.entries(s.session.walletAudit).forEach(([k, v]) => u['w~' + k] = J(v));
+      (s.history || []).forEach(h => u['h~' + h.id] = J(h));
+      return u;
+    }
+    function fromUnits(u) {
+      const group = p => Object.entries(u).filter(([k]) => k.startsWith(p)).map(([k, v]) => [k.slice(2), JSON.parse(v)]);
+      const ordered = p => group(p).map(g => g[1]).sort((a, b) => a._n - b._n).map(({ _n, ...x }) => x);
+      return {
+        version: 1,
+        courier: JSON.parse(u.courier || '""'),
+        items: ordered('i~'),
+        outlets: ordered('o~').map(o => ({ ...o, prevStock: JSON.parse(u['p~' + o.id] || '{}') })),
+        session: {
+          date: u.date ? JSON.parse(u.date) : getTodayISO(),
+          centralLoad: Object.fromEntries(group('l~')),
+          visits: Object.fromEntries(group('v~')),
+          walletAudit: { physicalCash: 0, physicalCashSet: false, opsCost: 0, opsNote: '', ...Object.fromEntries(group('w~')) }
+        },
+        history: group('h~').map(g => g[1]).sort((a, b) => b.date.localeCompare(a.date))
+      };
+    }
+    let shadow = toUnits(appState);
+    const syncText = t => { const e = document.querySelector('header p'); if (e) e.textContent = t; };
+    const saveLocal = saveState;
+    saveState = function (state) {
+      saveLocal(state);
+      if (!localStorage.getItem(SYNC_KEY)) return;
+      const now = toUnits(appState);
+      Object.keys({ ...shadow, ...now }).forEach(k => { if (shadow[k] !== now[k]) pending[k] = now[k] ?? null; });
+      shadow = now;
+      sendPending();
+    };
+    function sendPending() {
+      localStorage.setItem(PEND_KEY, J(pending));
+      const batch = { ...pending };
+      if (!shared || !Object.keys(batch).length) return;
+      syncText('Mengirim data...');
+      shared.update(batch).then(() => {
+        Object.keys(batch).forEach(k => { if (pending[k] === batch[k]) delete pending[k]; });
+        localStorage.setItem(PEND_KEY, J(pending));
+        syncText('Data tersinkron');
+      }).catch(() => syncText('Sinkron ditolak, cek Rules'));
+    }
+    function applyRemote() {
+      const merged = { ...latest };
+      Object.entries(pending).forEach(([k, v]) => { if (v === null) delete merged[k]; else merged[k] = v; });
+      const now = toUnits(appState);
+      synced = true;
+      syncText(Object.keys(pending).length ? 'Mengirim data...' : 'Data tersinkron');
+      if (!Object.keys({ ...now, ...merged }).some(k => now[k] !== merged[k])) return;
+      const old = appState.session, next = fromUnits(merged);
+      if (old.date === next.session.date) {
+        next.session.track = old.track;
+        Object.entries(next.session.visits).forEach(([id, v]) => { if (old.visits[id]?.photo) v.photo = old.visits[id].photo; });
+      }
+      appState = next; shadow = toUnits(next); saveLocal();
+      if (activeTab === 'pantau') return updateNavStyles(computeFullAudit(appState));
+      const el = document.activeElement;
+      if (el?.matches('#app-content input')) el.addEventListener('blur', () => setTimeout(renderAll), { once: true });
+      else renderAll();
+    }
+    function startSync(user) {
+      const ref = firebase.database().ref('bersama');
+      ref.off(); shared = null; synced = false;
+      if (!user) return syncText('Belum masuk, data hanya di perangkat ini');
+      let asked = false;
+      ref.on('value', snap => {
+        const remote = snap.val();
+        if (!remote) {
+          localStorage.removeItem(SYNC_KEY);
+          if (asked) return;
+          asked = true;
+          return openConfirmDialog({
+            title: 'Jadikan data ini data bersama?',
+            message: 'Data bersama masih kosong. Pilih Ya hanya di perangkat yang datanya paling benar.',
+            confirmText: 'Ya, pakai data ini',
+            onConfirm: () => { localStorage.setItem(SYNC_KEY, '1'); shared = ref; pending = toUnits(appState); shadow = { ...pending }; sendPending(); }
+          });
+        }
+        if (!localStorage.getItem(SYNC_KEY)) {
+          localStorage.setItem(STORAGE_KEY + '_sebelum_sinkron', J(appState));
+          localStorage.setItem(SYNC_KEY, '1');
+          pending = {};
+        }
+        const first = !synced;
+        shared = ref; latest = remote;
+        setTimeout(() => { applyRemote(); if (first) { sendPending(); autoNewDay(); } });
+      }, () => syncText('Sinkron ditolak, cek Rules'));
+    }
+
     /* ===== OTOMATIS ===== */
     function usualLoad() {
       const load = {};
@@ -3604,7 +3708,7 @@
     }
     function autoNewDay() {
       const today = getTodayISO(), s = appState.session;
-      if (!(s.date < today) || !document.getElementById('modal-root').classList.contains('hidden')) return;
+      if ((localStorage.getItem(SYNC_KEY) && !synced) || !(s.date < today) || !document.getElementById('modal-root').classList.contains('hidden')) return;
       if (Object.values(s.visits).some(v => v.visited)) return executeNewDaySession(null, today);
       s.date = today; delete s.track; if (Object.values(usualLoad()).some(Boolean)) s.centralLoad = usualLoad();
       saveState(); renderAll();
